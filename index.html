@@ -40,16 +40,45 @@ img,video{display:block;max-width:100%}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 8px 22px rgba(255,94,138,.4);flex-shrink:0}
 .logo-sub{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 .brand-name{font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav{margin-left:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.nav{display:none;margin-left:auto;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .nav::-webkit-scrollbar{display:none}
 .nav-btn{padding:8px 14px;border-radius:999px;border:1px solid transparent;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:.25s}
 .nav-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(124,92,255,.35)}
 /* ===== KHUNG TRANG ===== */
 .wrap{max-width:1120px;margin:0 auto;padding:122px 16px 130px}
-.stage{position:relative;min-height:620px}
-.page{position:absolute;inset:0;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity,filter}
+.stage{position:relative;display:block;gap:0;scroll-snap-type:none}
+.page{position:relative;display:block;opacity:1;pointer-events:auto;visibility:visible;scroll-margin-top:112px;will-change:transform,opacity;padding:0 0 72px;margin:0}
+.page + .page{padding-top:0;margin-top:0;border-top:1px solid rgba(255,255,255,.10)}
+/* Chuyển cảnh giữa các section khi người dùng cuộn */
+.page.reveal{animation-duration:.82s;animation-timing-function:var(--ease);animation-fill-mode:both;perspective:1000px}
+.page.transition-fade.reveal{animation-name:sectionFade}
+.page.transition-slide.reveal{animation-name:sectionSlide}
+.page.transition-slideUp.reveal{animation-name:sectionSlideUp}
+.page.transition-scale.reveal{animation-name:sectionScale}
+.page.transition-blur.reveal{animation-name:sectionBlur}
+.page.transition-flip.reveal{animation-name:sectionFlip}
+.page.transition-morph.reveal{animation-name:sectionMorph}
+@keyframes sectionFade{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+@keyframes sectionSlide{from{opacity:0;transform:translateX(44px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes sectionSlideUp{from{opacity:0;transform:translateY(48px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes sectionScale{from{opacity:0;transform:scale(.94);filter:blur(3px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes sectionBlur{from{opacity:0;transform:scale(1.025);filter:blur(16px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes sectionFlip{from{opacity:0;transform:perspective(1000px) rotateX(7deg) translateY(24px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes sectionMorph{from{opacity:0;transform:scale(.965);border-radius:34px;filter:blur(8px)}to{opacity:1;transform:scale(1);border-radius:0;filter:blur(0)}}
+/* Nội dung trong section xuất hiện nối tiếp, tránh mọi thứ bật lên cùng lúc */
+.page.reveal .page-head{animation:contentRise .62s .08s var(--ease) both}
+.page.reveal .banner,.page.reveal .profile-card{animation:contentRise .68s .15s var(--ease) both}
+.page.reveal .section-title{animation:contentRise .58s .22s var(--ease) both}
+.page.reveal .link-card,.page.reveal .entry{animation:contentRise .68s calc(.18s + var(--i, 0) * .07s) var(--ease) both}
+.page.reveal .link-card:nth-child(2),.page.reveal .entry:nth-of-type(2){--i:1}
+.page.reveal .link-card:nth-child(3),.page.reveal .entry:nth-of-type(3){--i:2}
+.page.reveal .link-card:nth-child(4),.page.reveal .entry:nth-of-type(4){--i:3}
+@keyframes contentRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.page + .page:before{box-shadow:0 0 24px rgba(255,94,138,.4);animation:dividerPulse 2.8s ease-in-out infinite}
+@keyframes dividerPulse{0%,100%{opacity:.35;transform:scaleX(.72)}50%{opacity:.9;transform:scaleX(1)}}
 .page.active{position:relative;opacity:1;pointer-events:auto;visibility:visible}
+.page::before{content:"";display:block;width:72px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:32px 0 18px;opacity:.7}
 /* Hiệu ứng vào - mỗi trang dùng 1 kiểu, đồng bộ */
 .page.enter-fade{animation:enterFade .65s var(--ease) both}
 .page.enter-slide{animation:enterSlide .65s var(--ease) both}
@@ -127,7 +156,7 @@ img,video{display:block;max-width:100%}
 .masonry figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));font-size:12.5px;color:rgba(255,255,255,.9)}
 .play-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:22px}
 /* ===== DOTS + SWIPE HINT ===== */
-.dots{display:flex;justify-content:center;gap:8px;margin:22px 0 0}
+.dots{display:none}
 .dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.25);transition:.3s;border:none;padding:0}
 .dot.active{width:28px;background:#fff}
 .swipe-hint{text-align:center;color:var(--muted2);font-size:12.5px;margin-top:10px}
@@ -246,6 +275,8 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .preset-row button{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);font-size:12px;font-weight:700}
 
+/* ===== UPLOAD MEDIA TRỰC TIẾP ===== */
+.upload-row,.media-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.28);font-size:12.5px;font-weight:700;cursor:pointer}.upload-btn:hover{background:rgba(255,255,255,.18)}.media-preview{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.media-preview span{padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:11.5px;color:var(--muted)}
 /* ===== RESPONSIVE ===== */
 @media(max-width:720px){
   .topbar-inner{padding:10px 12px}
@@ -305,7 +336,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 <main class="wrap">
   <div class="stage" id="stage"></div>
   <div class="dots" id="dots"></div>
-  <p class="swipe-hint" id="swipeHint">← Vuốt sang trái / phải để chuyển trang • Bấm nút trên cùng hoặc chấm tròn bên dưới →</p>
+  <p class="swipe-hint" id="swipeHint">Kéo xuống liên tục để xem toàn bộ nội dung</p>
 </main>
 
 <!-- THANH NHẠC + CỠ CHỮ -->
@@ -363,11 +394,11 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <div class="field-row"><div class="field"><label>Tên hiển thị</label><input id="f_name"></div><div class="field"><label>Username</label><input id="f_username" placeholder="@nhduongzt"></div></div>
         <div class="field-row"><div class="field"><label>Nghề / Chức danh</label><input id="f_job"></div><div class="field"><label>Địa điểm</label><input id="f_location"></div></div>
         <div class="field"><label>Tiểu sử ngắn</label><textarea id="f_bio"></textarea></div>
-        <div class="field"><label>Link ảnh Avatar (dán link ảnh)</label><input id="f_avatar" placeholder="https://..."></div>
+        <div class="field"><label>Ảnh Avatar</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh từ album<input type="file" id="uploadAvatarInput" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" id="captureAvatarInput" accept="image/*" capture="user" hidden></label></div><input id="f_avatar" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
         <div class="field"><label>Kiểu Avatar</label><select id="f_avatarShape"><option value="round">Tròn</option><option value="square">Vuông bo góc</option></select></div>
         <div class="field"><label>Banner là Video hay Ảnh?</label><select id="f_bannerType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
-        <div class="field"><label>Link Banner Video (.mp4)</label><input id="f_bannerVideo"></div>
-        <div class="field"><label>Link Banner Ảnh</label><input id="f_bannerImage"></div>
+        <div class="field"><label>Banner Video</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBannerVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBannerVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bannerVideo" placeholder="Có thể giữ video hiện tại hoặc dùng link video"></div>
+        <div class="field"><label>Banner Ảnh</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh<input type="file" id="uploadBannerImageInput" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" id="captureBannerImageInput" accept="image/*" capture="environment" hidden></label></div><input id="f_bannerImage" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
         <div class="field"><label>Chữ trên Banner</label><input id="f_bannerTag"></div>
       </div>
       <div class="tab-panel" data-panel="links">
@@ -388,8 +419,8 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <div class="field-row"><div class="field"><label>Bắt đầu từ (giây)</label><input type="number" id="f_musicStart" min="0"></div><div class="field"><label>Âm lượng (0 - 100)</label><input type="number" id="f_musicVol" min="0" max="100"></div></div>
         <div class="field"><label><input type="checkbox" id="f_musicLoop" style="width:auto"> Lặp lại nhạc</label></div>
         <div class="field"><label>Nền toàn web là Video hay Ảnh?</label><select id="f_bgType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
-        <div class="field"><label>Link Video nền</label><input id="f_bgVideo"></div>
-        <div class="field"><label>Link Ảnh nền</label><input id="f_bgImage"></div>
+        <div class="field"><label>Video nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBgVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBgVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bgVideo" placeholder="Có thể giữ video hiện tại hoặc dùng link video"></div>
+        <div class="field"><label>Ảnh nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh<input type="file" id="uploadBgImageInput" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" id="captureBgImageInput" accept="image/*" capture="environment" hidden></label></div><input id="f_bgImage" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
       </div>
     </div>
     <div class="edit-foot">
@@ -576,7 +607,7 @@ function buildPages(){
     dotsEl.appendChild(d);
 
     const sec = document.createElement("section");
-    sec.className = "page" + (idx===0?" active":""); sec.dataset.index = idx;
+    sec.className = "page active transition-" + (p.transition || "fade"); sec.dataset.index = idx;
     if(p.type==="profile") sec.innerHTML = profileHTML(p);
     else sec.innerHTML = galleryHTML(p);
     stage.appendChild(sec);
@@ -600,7 +631,7 @@ function profileHTML(p){
   return `
   <div class="page-head"><h1>${p.heading}</h1><p>${p.sub}</p></div>
   <div class="banner">${bannerInner}<span class="banner-tag">${esc(pr.bannerTag)}</span>
-    <div class="banner-cta"><button class="pill-btn" data-link="${pr.links[0]?.url||'#'}">Kết nối ngay →</button><button class="pill-btn ghost" onclick="goTo(1)">Xem kỷ niệm</button></div>
+    <div class="banner-cta"><button class="pill-btn" data-link="${pr.links[0]?.url||'#'}">Kết nối ngay →</button><span class="pill-btn ghost" aria-label="Cuộn xuống để xem kỷ niệm">Kéo xuống để xem ↓</span></div>
   </div>
   <div class="profile-card">
     <img class="avatar" src="${pr.avatar}" alt="${esc(pr.name)}">
@@ -656,35 +687,20 @@ function playTone(freq=520, dur=0.12, type="sine", vol=0.06){
   }catch(e){}
 }
 function goTo(idx){
-  if(idx===current) return;
-  if(idx<0) idx = DATA.pages.length-1;
-  if(idx>=DATA.pages.length) idx = 0;
-  const pages = stage.querySelectorAll(".page");
-  const prev = pages[current], next = pages[idx];
-  const trans = DATA.pages[idx].transition || "fade";
-  const map = { fade:"enter-fade", slide:"enter-slide", slideUp:"enter-slideUp", scale:"enter-scale", blur:"enter-blur", flip:"enter-flip", morph:"enter-morph" };
-  prev.classList.remove("active"); next.classList.remove(...Object.values(map));
-  void next.offsetWidth; // restart animation
-  next.classList.add("active", map[trans]||"enter-fade");
-  current = idx;
-  navEl.querySelectorAll(".nav-btn").forEach((b,i)=> b.classList.toggle("active", i===idx));
-  dotsEl.querySelectorAll(".dot").forEach((d,i)=> d.classList.toggle("active", i===idx));
-  playTone(520,0.1,"sine",0.05); setTimeout(()=> playTone(780,0.14,"sine",0.05), 70);
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(idx<0) idx=0;
+  if(idx>=DATA.pages.length) idx=DATA.pages.length-1;
+  current=idx;
+  const next=stage.querySelectorAll(".page")[idx];
+  if(next) next.scrollIntoView({behavior:"smooth",block:"start"});
+  navEl.querySelectorAll(".nav-btn").forEach((b,i)=>b.classList.toggle("active",i===idx));
+  dotsEl.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===idx));
+  playTone(520,0.08,"sine",0.04);
 }
-// Vuốt mobile
-let touchX=null, touchY=null;
-stage.addEventListener("touchstart", e=>{ touchX=e.touches[0].clientX; touchY=e.touches[0].clientY; }, {passive:true});
-stage.addEventListener("touchend", e=>{
-  if(touchX===null) return;
-  const dx = e.changedTouches[0].clientX - touchX;
-  const dy = Math.abs(e.changedTouches[0].clientY - touchY);
-  if(Math.abs(dx)>60 && dy<80){ if(dx<0) goTo(current+1); else goTo(current-1); }
-  touchX=null;
-}, {passive:true});
+const pageObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{ if(entry.isIntersecting){ const i=Number(entry.target.dataset.index); entry.target.classList.remove("reveal"); void entry.target.offsetWidth; entry.target.classList.add("reveal"); current=i; navEl.querySelectorAll(".nav-btn").forEach((b,j)=>b.classList.toggle("active",j===i)); } });
+},{rootMargin:"-22% 0px -62% 0px",threshold:0});
+function observePages(){ stage.querySelectorAll(".page").forEach(p=>pageObserver.observe(p)); }
 document.addEventListener("keydown", e=>{
-  if(e.key==="ArrowRight") goTo(current+1);
-  if(e.key==="ArrowLeft") goTo(current-1);
   if(e.key==="Escape" && lightbox.classList.contains("open")) closeLightbox();
 });
 
@@ -895,7 +911,7 @@ document.getElementById("btnPreviewView").onclick = ()=>{
 if(isViewMode){
   const admin = document.getElementById("adminBar"); if(admin) admin.style.display="none";
   ["editBtnTop","editFab"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display="none"; });
-  document.getElementById("swipeHint").textContent = "Vuốt để chuyển trang • Bấm vào ảnh để xem toàn màn hình • Bấm thẻ để mở link";
+  document.getElementById("swipeHint").textContent = "Kéo xuống liên tục để xem toàn bộ nội dung • Bấm vào ảnh để xem toàn màn hình • Bấm thẻ để mở link";
   // Hiện nút nhỏ "Chủ bio? Bấm để sửa" - người xem bấm cũng chỉ sửa bản copy trên máy họ, không sửa được file gốc của bạn
   const unlock=document.getElementById("ownerUnlockBtn"); if(unlock) unlock.classList.add("show");
   unlock.onclick = ()=>{
@@ -941,6 +957,7 @@ function openEdit(){
   renderMusicPlaylistEditor();
   renderEntryPageSelect();
   renderEntriesEditor();
+  bindProfileUploads();
   editModal.classList.add("open");
   document.body.style.overflow="hidden";
   playTone(660,0.1);
@@ -952,6 +969,21 @@ function switchTab(tab){
 }
 document.querySelectorAll(".edit-tab").forEach(b=> b.onclick = ()=> switchTab(b.dataset.tab));
 
+async function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file); });
+}
+async function applyFileToInput(file, inputId){
+  if(!file) return;
+  try{ const data=await fileToDataUrl(file); const input=document.getElementById(inputId); if(input){ input.value=data; input.dispatchEvent(new Event("input")); } showToast("✅ Đã thêm: "+file.name); }
+  catch(e){ showToast("Không đọc được tệp này"); }
+}
+function bindSingleUpload(inputId,targetId){
+  const el=document.getElementById(inputId); if(!el || el.dataset.bound) return;
+  el.dataset.bound="1"; el.addEventListener("change",()=>{ const f=el.files&&el.files[0]; applyFileToInput(f,targetId); el.value=""; });
+}
+function bindProfileUploads(){
+  [["uploadAvatarInput","f_avatar"],["captureAvatarInput","f_avatar"],["uploadBannerVideoInput","f_bannerVideo"],["captureBannerVideoInput","f_bannerVideo"],["uploadBannerImageInput","f_bannerImage"],["captureBannerImageInput","f_bannerImage"],["uploadBgVideoInput","f_bgVideo"],["captureBgVideoInput","f_bgVideo"],["uploadBgImageInput","f_bgImage"],["captureBgImageInput","f_bgImage"]].forEach(([a,b])=>bindSingleUpload(a,b));
+}
 function renderLinksEditor(){
   const wrap = document.getElementById("linksEditor");
   wrap.innerHTML = DATA.profile.links.map((l,i)=>`
@@ -960,9 +992,15 @@ function renderLinksEditor(){
       <div class="field"><label>Tiêu đề</label><input data-l="title" value="${esc(l.title)}"></div>
       <div class="field"><label>Mô tả ngắn</label><input data-l="desc" value="${esc(l.desc)}"></div>
       <div class="field-row"><div class="field"><label>Nhãn (badge)</label><input data-l="badge" value="${esc(l.badge||"")}"></div><div class="field"><label>Link đích (bấm là mở)</label><input data-l="url" value="${esc(l.url)}" placeholder="https://..."></div></div>
-      <div class="field"><label>Link ảnh minh họa</label><input data-l="img" value="${esc(l.img)}" placeholder="https://.../anh.jpg"></div>
+      <div class="field"><label>Ảnh minh họa</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh<input type="file" class="link-upload" data-link-upload="${i}" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" class="link-camera" data-link-upload="${i}" accept="image/*" capture="environment" hidden></label></div><input data-l="img" value="${esc(l.img)}" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
     </div>`).join("") || "<p style='color:var(--muted);font-size:13px;margin-bottom:10px'>Chưa có link nào. Bấm + Thêm liên kết mới.</p>";
 }
+document.addEventListener("change", async e=>{
+  const linkInput=e.target.closest(".link-upload,.link-camera");
+  if(linkInput){ const i=Number(linkInput.dataset.linkUpload), f=linkInput.files&&linkInput.files[0]; if(f){ DATA.profile.links[i].img=await fileToDataUrl(f); renderLinksEditor(); showToast("✅ Đã cập nhật ảnh cho link"); } linkInput.value=""; return; }
+  const entryInput=e.target.closest(".entry-upload,.entry-camera");
+  if(entryInput){ const i=Number(entryInput.dataset.entryUpload), page=getCurrentEntryPage(); const files=[...(entryInput.files||[])]; if(files.length){ const added=await Promise.all(files.map(async f=>({type:f.type.startsWith("video/")?"video":"image",src:await fileToDataUrl(f),caption:f.name.replace(/\.[^.]+$/," ")}))); page.entries[i].media=[...(page.entries[i].media||[]),...added]; renderEntriesEditor(); showToast("✅ Đã thêm "+files.length+" tệp vào kỷ niệm"); } entryInput.value=""; }
+});
 function removeLink(i){ DATA.profile.links.splice(i,1); renderLinksEditor(); showToast("Đã xóa link #"+(i+1)); }
 function collectLinksFromForm(){
   const items = document.querySelectorAll("#linksEditor .link-item");
@@ -996,7 +1034,7 @@ function renderEntriesEditor(){
       <div class="field-row"><div class="field"><label>Ngày</label><input data-e="date" value="${esc(e.date)}"></div><div class="field"><label>Tiêu đề</label><input data-e="title" value="${esc(e.title)}"></div></div>
       <div class="field"><label>Mô tả</label><textarea data-e="desc">${esc(e.desc)}</textarea></div>
       <div class="field-row"><div class="field"><label>Link (để trống nếu không có)</label><input data-e="link" value="${esc(e.link||"")}"></div><div class="field"><label>Chữ trên nút link</label><input data-e="linkText" value="${esc(e.linkText||"")}"></div></div>
-      <div class="field"><label>Ảnh / Video — mỗi link 1 dòng (.mp4 = video)</label><textarea data-e="media">${(e.media||[]).map(m=>m.src).join("\n")}</textarea></div>
+      <div class="field"><label>Ảnh / Video</label><div class="media-picker"><label class="upload-btn">📁 Chọn nhiều ảnh/video<input type="file" class="entry-upload" data-entry-upload="${ei}" accept="image/*,video/*" multiple hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" class="entry-camera" data-entry-upload="${ei}" accept="image/*" capture="environment" multiple hidden></label></div><div class="media-preview" data-preview="${ei}">${(e.media||[]).map(m=>`<span>${m.type==="video"?"🎬":"🖼️"} ${esc(m.caption||m.src.split("/").pop()||"Tệp")}</span>`).join("")}</div><textarea data-e="media" hidden>${(e.media||[]).map(m=>m.src).join("\n")}</textarea><small style="color:var(--muted)">Có thể chọn nhiều ảnh/video từ album hoặc chụp trực tiếp.</small></div>
     </div>`).join("") || "<p style='color:var(--muted);font-size:13px'>Trang này chưa có kỷ niệm nào.</p>";
 }
 function removeEntry(i){ const page=getCurrentEntryPage(); page.entries.splice(i,1); renderEntriesEditor(); showToast("Đã xóa kỷ niệm"); }
@@ -1007,7 +1045,7 @@ function collectEntriesFromForm(){
   items.forEach(el=>{
     const get = k => el.querySelector(`[data-e="${k}"]`)?.value.trim()||"";
     const mediaLines = get("media").split("\n").map(s=>s.trim()).filter(Boolean);
-    const media = mediaLines.map(src=>({ type: src.toLowerCase().includes(".mp4")?"video":"image", src, caption: get("title")||"Kỷ niệm" }));
+    const media = mediaLines.map(src=>({ type: /(^data:video\/)|(.mp4($|[?#]))/i.test(src)?"video":"image", src, caption: get("title")||"Kỷ niệm" }));
     if(get("title")||media.length) out.push({ date:get("date")||"Hôm nay", title:get("title")||"Kỷ niệm", desc:get("desc")||"", link:get("link")||"", linkText:get("linkText")||"Mở link →", media });
   });
   return out;
@@ -1113,7 +1151,7 @@ function saveEdit(){
   try{ baseVolume = DATA.music.volume; volRange.value = baseVolume*100; loopCheck.checked = DATA.music.loop; loadTrack(0,false); renderPlaylistPopup(); }catch(e){}
   buildPages();
   // Giữ đúng trang đang xem
-  try{ const pages = stage.querySelectorAll(".page"); pages.forEach((p,i)=> p.classList.toggle("active", i===current)); navEl.querySelectorAll(".nav-btn").forEach((b,i)=> b.classList.toggle("active", i===current)); dotsEl.querySelectorAll(".dot").forEach((d,i)=> d.classList.toggle("active", i===current)); }catch(e){}
+  try{ observePages(); }catch(e){}
   showToast("✅ Đã lưu! Giờ bấm Xuất thành link để gửi cho người khác.");
 }
 
@@ -1169,6 +1207,7 @@ try{
 
 
 buildPages();
+observePages();
 </script>
 </body>
 </html>
