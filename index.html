@@ -557,7 +557,8 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
       <div class="tab-panel" data-panel="links">
         <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Thêm <b style="color:#fff">bao nhiêu liên kết tùy thích</b> — mỗi link có ảnh + tiêu đề + mô tả riêng. Người xem bấm là mở tab mới.</p>
         <div id="linksEditor"></div>
-        <button type="button" class="add-btn" id="addLinkBtn">+ Thêm liên kết mới</button>
+        <button type="button" class="add-btn" id="addLinkBtn" onclick="window.addNewLink && window.addNewLink(event)">+ Thêm liên kết mới</button>
+        <p id="addLinkHint" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Nếu nút trên không bấm được, bấm vào đây: <a href="#" id="addLinkFallback" style="color:#fff;text-decoration:underline;font-weight:800" onclick="window.addNewLink && window.addNewLink(event); return false;">Thêm liên kết mới</a></p>
       </div>
       <div class="tab-panel" data-panel="entries">
         <div class="field"><label>Chọn trang để sửa kỷ niệm</label><select id="entryPageSelect"></select></div>
@@ -1432,6 +1433,13 @@ function openEdit(){
   renderEntryPageSelect();
   renderEntriesEditor();
   bindProfileUploads();
+  // Gắn lại nút thêm link mỗi lần mở modal (tránh mất handler trên iOS)
+  try{
+    var b1 = document.getElementById("addLinkBtn");
+    var b2 = document.getElementById("addLinkFallback");
+    if(b1){ b1.onclick = function(ev){ return window.addNewLink(ev); }; }
+    if(b2){ b2.onclick = function(ev){ window.addNewLink(ev); return false; }; }
+  }catch(e){}
   try{ fxForceClearTransition(); }catch(e){}
   editModal.classList.add("open");
   document.body.style.overflow="hidden";
@@ -1488,8 +1496,13 @@ function bindProfileUploads(){
   autoType("captureBgImageInput", "image", "f_bgImage");
 }
 function renderLinksEditor(){
-  if(document.getElementById("editModal")?.classList.contains("open") && document.querySelector("#linksEditor .link-item")) syncEditorDraft(false);
+  try{
+    if(document.getElementById("editModal") && document.getElementById("editModal").classList.contains("open") && document.querySelector("#linksEditor .link-item")) syncEditorDraft(false);
+  }catch(e){}
   const wrap = document.getElementById("linksEditor");
+  if(!wrap) return;
+  if(!DATA.profile) DATA.profile = {};
+  if(!Array.isArray(DATA.profile.links)) DATA.profile.links = [];
   wrap.innerHTML = DATA.profile.links.map((l,i)=>`
     <div class="link-item" data-link-idx="${i}">
       <h4>Link #${i+1} <button class="mini-btn danger" onclick="removeLink(${i})">🗑 Xóa link này</button></h4>
@@ -1505,7 +1518,15 @@ document.addEventListener("change", async e=>{
   const entryInput=e.target.closest(".entry-upload,.entry-camera");
   if(entryInput){ const i=Number(entryInput.dataset.entryUpload), page=getCurrentEntryPage(); const files=[...(entryInput.files||[])]; if(files.length){ const added=await Promise.all(files.map(async f=>({type:f.type.startsWith("video/")?"video":"image",src:await fileToDataUrl(f),caption:f.name.replace(/\.[^.]+$/," ")}))); page.entries[i].media=[...(page.entries[i].media||[]),...added]; renderEntriesEditor(); showToast("✅ Đã thêm "+files.length+" tệp vào kỷ niệm"); } entryInput.value=""; }
 });
-function removeLink(i){ DATA.profile.links.splice(i,1); renderLinksEditor(); showToast("Đã xóa link #"+(i+1)); }
+function removeLink(i){
+  try{
+    if(!DATA.profile || !Array.isArray(DATA.profile.links)) return;
+    DATA.profile.links.splice(i,1);
+    renderLinksEditor();
+    showToast("Đã xóa link #"+(i+1));
+  }catch(e){ console.error(e); }
+}
+window.removeLink = removeLink;
 function collectLinksFromForm(){
   const items = document.querySelectorAll("#linksEditor .link-item");
   const out=[];
@@ -1515,25 +1536,55 @@ function collectLinksFromForm(){
   });
   return out;
 }
-(function bindAddLink(){
-  const btn = document.getElementById("addLinkBtn");
-  if(!btn) return;
-  btn.type = "button";
-  btn.addEventListener("click", function(ev){
-    ev.preventDefault();
-    ev.stopPropagation();
+window.addNewLink = function addNewLink(ev){
+  try{
+    if(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(_e){} }
+    if(!DATA.profile) DATA.profile = {};
+    if(!Array.isArray(DATA.profile.links)) DATA.profile.links = [];
+    DATA.profile.links.push({
+      title: "Link mới",
+      desc: "Mô tả ngắn cho link này...",
+      badge: "Mới",
+      img: "https://picsum.photos/seed/linknew" + Date.now() + "/800/500",
+      url: "https://"
+    });
+    // Đảm bảo đang ở tab Liên kết
     try{
-      if(!DATA.profile.links) DATA.profile.links = [];
-      DATA.profile.links.push({ title:"Link mới", desc:"Mô tả ngắn cho link này...", badge:"Mới", img:"https://picsum.photos/seed/linknew"+Date.now()+"/800/500", url:"https://" });
-      renderLinksEditor();
-      const last = document.getElementById("linksEditor")?.lastElementChild;
-      if(last && last.scrollIntoView) last.scrollIntoView({behavior:"smooth", block:"center"});
-      showToast("Đã thêm 1 liên kết mới — điền thông tin rồi bấm Lưu nhé");
-    }catch(err){
-      console.error(err);
-      showToast("❌ Không thêm được link: " + (err.message||"lỗi"));
+      document.querySelectorAll(".edit-tab").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab")==="links"); });
+      document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.toggle("active", p.getAttribute("data-panel")==="links"); });
+    }catch(_e){}
+    renderLinksEditor();
+    try{ persistDraft(); }catch(_e){}
+    var wrap = document.getElementById("linksEditor");
+    var last = wrap && wrap.lastElementChild;
+    if(last && last.scrollIntoView) last.scrollIntoView({behavior:"smooth", block:"center"});
+    showToast("✅ Đã thêm liên kết #" + DATA.profile.links.length + " — điền rồi bấm Lưu");
+    return false;
+  }catch(err){
+    console.error(err);
+    try{ showToast("❌ Không thêm được link: " + (err && err.message ? err.message : "lỗi")); }catch(_e){}
+    return false;
+  }
+};
+// Gắn nhiều kiểu để chắc chắn chạy trên iOS / Android
+(function bindAddLinkAll(){
+  function wire(el){
+    if(!el || el.dataset.linkBound) return;
+    el.dataset.linkBound = "1";
+    el.onclick = function(ev){ return window.addNewLink(ev); };
+    el.addEventListener("click", function(ev){ window.addNewLink(ev); }, false);
+    el.addEventListener("touchend", function(ev){ window.addNewLink(ev); }, {passive:false});
+  }
+  wire(document.getElementById("addLinkBtn"));
+  wire(document.getElementById("addLinkFallback"));
+  // Event delegation: bấm bất kỳ chỗ nào có data-action=add-link
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(!t) return;
+    if(t.id === "addLinkBtn" || t.id === "addLinkFallback" || (t.closest && t.closest("#addLinkBtn, #addLinkFallback, [data-action='add-link']"))){
+      window.addNewLink(ev);
     }
-  });
+  }, true);
 })();
 
 function renderEntryPageSelect(){
