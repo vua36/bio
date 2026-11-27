@@ -30,13 +30,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 img,video{display:block;max-width:100%}
 /* ===== NỀN: video / ảnh / gradient + hạt ===== */
 #bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#0a0a12}
-#bgVideo,#bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.02)}
+#bgVideo,#bgImg,#bgYoutube{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.02)} #bgYoutube{border:0;display:none}
 #bgImg{display:none}
 #bgOverlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,15,.55) 0%,rgba(10,10,20,.72) 42%,rgba(5,5,15,.92) 100%),radial-gradient(900px 500px at 15% 10%,rgba(255,94,138,.28),transparent 60%),radial-gradient(800px 500px at 85% 20%,rgba(124,92,255,.32),transparent 60%)}
 #particles{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
 /* ===== CHUYỂN CẢNH 3D GIỮA CÁC TRANG — LẬT / XOÁY / KHỐI / CỬA / LẬT THẺ ===== */
 #pageTransition{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;visibility:hidden;perspective:1400px;overflow:hidden;background:linear-gradient(135deg,#0a0a18,#1a1030 55%,#0a0a18);transform-style:preserve-3d}
-#pageTransition.active{visibility:visible;opacity:1;pointer-events:auto}
+#pageTransition.active{visibility:visible;opacity:1;pointer-events:none!important}
+#pageTransition,#pageTransition *{pointer-events:none!important}
 #pageTransition .transition-glow,#pageTransition .transition-fold{position:absolute;inset:-18%;display:block;pointer-events:none}
 #pageTransition .transition-glow{background:radial-gradient(circle at 30% 38%,rgba(255,94,138,.75),transparent 28%),radial-gradient(circle at 72% 32%,rgba(124,92,255,.8),transparent 30%),radial-gradient(circle at 50% 74%,rgba(0,212,255,.62),transparent 32%);filter:blur(22px)}
 #pageTransition .transition-fold{background:linear-gradient(90deg,rgba(255,255,255,.08),transparent 46%,rgba(255,255,255,.85) 50%,transparent 54%,rgba(255,255,255,.08))}
@@ -70,7 +71,7 @@ img,video{display:block;max-width:100%}
 .stage{perspective:1500px;transform-style:preserve-3d}
 .page{transform-style:preserve-3d;backface-visibility:hidden;transform-origin:50% 42%}
 body.is-transitioning{overflow:hidden}
-body.is-transitioning .stage{pointer-events:none}
+/* KHONG chan pointer-events o day — chi chan goTo lap bang co JS */
 /* Trang bay RA */
 .page.fx-out{animation-duration:.42s;animation-timing-function:cubic-bezier(.55,.06,.68,.19);animation-fill-mode:both}
 .page.fx-out.fx-flip{animation-name:fxPageFlipOut}
@@ -289,7 +290,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 .adminbar p{font-size:12.5px;color:var(--muted);width:100%}
 .adminbar .chip-btn{font-size:12.5px}
 /* ===== LIGHTBOX ===== */
-.lightbox{position:fixed;inset:0;z-index:100;background:rgba(3,3,10,.92);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:18px}
+.lightbox{position:fixed;inset:0;z-index:310;background:rgba(3,3,10,.92);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:18px}
 .lightbox.open{display:flex;animation:lbIn .35s var(--ease) both}
 .lightbox.closing{animation:lbOut .3s var(--ease) both}
 @keyframes lbIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
@@ -310,7 +311,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 .edit-btn{margin-left:10px;background:linear-gradient(135deg,#ff5e8a,#7c5cff);color:#fff;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 8px 22px rgba(255,94,138,.4);flex-shrink:0;transition:.2s}
 .edit-btn:hover{transform:translateY(-1px) scale(1.03)}
 .edit-fab{position:fixed;right:16px;bottom:92px;z-index:65;background:linear-gradient(135deg,#ff5e8a,#7c5cff);color:#fff;padding:13px 18px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 14px 32px rgba(255,94,138,.5);display:flex;gap:7px;align-items:center}
-.edit-modal{position:fixed;inset:0;z-index:200;background:rgba(3,3,10,.88);backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.edit-modal{position:fixed;inset:0;z-index:320;background:rgba(3,3,10,.88);backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
 .edit-modal.open{display:flex;animation:enterFade .3s ease both}
 .edit-box{width:min(760px,100%);background:#141422;border:1px solid rgba(255,255,255,.16);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;margin:auto}
 .edit-box.small{width:min(620px,100%);padding:22px}
@@ -437,6 +438,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 
 <div id="bg">
   <video id="bgVideo" autoplay muted loop playsinline preload="auto"></video>
+  <iframe id="bgYoutube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
   <img id="bgImg" alt="">
   <div id="bgOverlay"></div>
   <canvas id="particles"></canvas>
@@ -570,7 +572,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <div class="field-row"><div class="field"><label>Bắt đầu từ (giây)</label><input type="number" id="f_musicStart" min="0"></div><div class="field"><label>Âm lượng (0 - 100)</label><input type="number" id="f_musicVol" min="0" max="100"></div></div>
         <div class="field"><label><input type="checkbox" id="f_musicLoop" style="width:auto"> Lặp lại nhạc</label></div>
         <div class="field"><label>Nền toàn web là Video hay Ảnh?</label><select id="f_bgType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
-        <div class="field"><label>Video nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBgVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBgVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bgVideo" placeholder="Có thể giữ video hiện tại hoặc dùng link video"></div>
+        <div class="field"><label>Video nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBgVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBgVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bgVideo" placeholder="Dán link .mp4 trực tiếp, hoặc link YouTube / Google Drive"><p style="font-size:12px;color:var(--muted);margin-top:6px">Link <b style="color:#fff">.mp4 trực tiếp</b> chạy ngay. Link <b style="color:#fff">YouTube / Drive</b> sẽ tự đổi sang dạng chạy được. Link trang web thường (vd: tiktok.com/...) dán vào đây sẽ không chạy được trong thẻ video.</p><p id="bgStatus" style="font-size:12px;margin-top:6px;color:#ffd166"></p></div>
         <div class="field"><label>Ảnh nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh<input type="file" id="uploadBgImageInput" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" id="captureBgImageInput" accept="image/*" capture="environment" hidden></label></div><input id="f_bgImage" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
       </div>
     </div>
@@ -737,11 +739,95 @@ let allMedia = []; // để lightbox biết thứ tự
 
 function esc(s){ return String(s||"").replace(/</g,"&lt;"); }
 
+
+/* ===== NỀN VIDEO / ẢNH — chuẩn hoá link + ép play ===== */
+function normalizeBgVideoUrl(raw){
+  const u = String(raw||"").trim();
+  if(!u) return {kind:"empty", url:""};
+  if(u.startsWith("data:") || u.startsWith("blob:")) return {kind:"direct", url:u};
+  // YouTube: watch?v=, youtu.be/, shorts/, embed/
+  let m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(m) return {kind:"youtube", id:m[1], url:u};
+  // Google Drive: /file/d/ID/ -> link tải trực tiếp
+  m = u.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/);
+  if(m) return {kind:"direct", url:"https://drive.google.com/uc?export=download&id=" + m[1]};
+  m = u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if(u.includes("drive.google.com") && m) return {kind:"direct", url:"https://drive.google.com/uc?export=download&id=" + m[1]};
+  // Dropbox: ?dl=0 -> ?dl=1 mới tải được file gốc
+  if(u.includes("dropbox.com")) return {kind:"direct", url:u.replace(/([?&])dl=0/, "$1dl=1")};
+  return {kind:"direct", url:u};
+}
+let _bgErrorBound = false;
+function applyBackground(){
+  const bgV = document.getElementById("bgVideo"), bgI = document.getElementById("bgImg"), bgY = document.getElementById("bgYoutube");
+  if(!bgV || !bgI) return;
+  const type = DATA.background && DATA.background.type ? DATA.background.type : "video";
+  const statusEl = document.getElementById("bgStatus");
+  // Reset hết trước — đây là chỗ cũ bị lỗi: chuyển Ảnh -> Video mà quên bật lại display cho video
+  bgI.style.display = "none";
+  bgV.style.display = "none";
+  if(bgY) bgY.style.display = "none";
+  try{ bgV.pause(); }catch(e){}
+  if(bgY) bgY.src = "about:blank";
+  if(type === "image"){
+    const img = String((DATA.background && DATA.background.image) || "").trim();
+    if(img){
+      bgI.src = img;
+      bgI.style.display = "block";
+      if(statusEl) statusEl.textContent = "";
+    }
+    return;
+  }
+  // type === video
+  const raw = String((DATA.background && DATA.background.video) || "").trim();
+  if(!raw){
+    // Không có video -> fallback sang ảnh nền để không bị màn hình đen
+    const img = String((DATA.background && DATA.background.image) || "").trim();
+    if(img){ bgI.src = img; bgI.style.display = "block"; }
+    if(statusEl) statusEl.textContent = "⚠️ Chưa có link video nền — đang hiện ảnh nền thay thế.";
+    return;
+  }
+  const norm = normalizeBgVideoUrl(raw);
+  if(norm.kind === "youtube"){
+    if(bgY){
+      bgY.src = "https://www.youtube.com/embed/" + norm.id + "?autoplay=1&mute=1&loop=1&playlist=" + norm.id + "&controls=0&playsinline=1&rel=0&modestbranding=1";
+      bgY.style.display = "block";
+    }
+    if(statusEl) statusEl.textContent = "▶️ Đang chạy video YouTube làm nền.";
+    return;
+  }
+  // Video trực tiếp .mp4 / .webm / data: / blob:
+  bgV.style.display = "block";
+  bgV.muted = true;
+  bgV.setAttribute("muted", "");
+  bgV.setAttribute("playsinline", "");
+  // Chỉ gán lại src khi khác link cũ — gán lại cùng link sẽ làm video nháy / đứng
+  const absRaw = norm.url;
+  if(bgV.getAttribute("data-bg-src") !== absRaw){
+    bgV.setAttribute("data-bg-src", absRaw);
+    bgV.src = absRaw;
+    try{ bgV.load(); }catch(e){}
+  }
+  const p = bgV.play ? bgV.play() : null;
+  if(p && p.catch) p.catch(()=>{ /* trình duyệt chặn autoplay — thử lại khi người dùng chạm lần đầu */ });
+  if(statusEl) statusEl.textContent = "▶️ Đang chạy video nền. Nếu video không hiện, kiểm tra lại link có phải file .mp4 trực tiếp không.";
+  // Gắn 1 lần duy nhất: video lỗi -> fallback ảnh + báo rõ
+  if(!_bgErrorBound){
+    _bgErrorBound = true;
+    bgV.addEventListener("error", ()=>{
+      const img = String((DATA.background && DATA.background.image) || "").trim();
+      if(img){ bgI.src = img; bgI.style.display = "block"; }
+      const st = document.getElementById("bgStatus");
+      if(st) st.textContent = "❌ Video nền không tải được (link sai / bị chặn hotlink / không phải file .mp4 trực tiếp) — đang hiện ảnh nền thay thế.";
+      try{ showToast("❌ Video nền không tải được — đang hiện ảnh nền thay thế. Thử link .mp4 trực tiếp."); }catch(e){}
+    }, true);
+    // Nếu người dùng chạm lần đầu mà video đang đứng -> ép play lại (qua được chặn autoplay)
+    document.addEventListener("pointerdown", ()=>{ if(bgV && bgV.style.display!=="none" && bgV.paused){ try{ bgV.play(); }catch(e){} } }, {passive:true});
+  }
+}
 function buildPages(){
-  // Nền
-  const bgV = document.getElementById("bgVideo"), bgI = document.getElementById("bgImg");
-  if(DATA.background.type==="video"){ bgV.src = DATA.background.video; bgI.style.display="none"; }
-  else { bgI.src = DATA.background.image; bgI.style.display="block"; bgV.style.display="none"; }
+  // Nền — dùng hàm riêng để sửa lỗi display:none kẹt + load/play lại video
+  applyBackground();
   document.getElementById("brandName").textContent = DATA.profile.name;
   document.getElementById("logoLetter").textContent = DATA.profile.name.trim().charAt(0).toUpperCase();
   document.title = DATA.profile.name + " — Bio Cá Nhân";
@@ -868,7 +954,21 @@ let fxSuppressObserver = false;
 let fxTimers = [];
 function clearFxTimers(){ fxTimers.forEach(id=>clearTimeout(id)); fxTimers = []; }
 
+function fxIsModalOpen(){
+  try{
+    const em=document.getElementById("editModal"), xm=document.getElementById("exportModal"), lb=document.getElementById("lightbox");
+    return (em&&em.classList.contains("open"))||(xm&&xm.classList.contains("open"))||(lb&&lb.classList.contains("open"));
+  }catch(e){ return false; }
+}
+function fxForceClearTransition(){
+  try{
+    const pt=document.getElementById("pageTransition"); if(pt) pt.className="";
+    document.body.classList.remove("is-transitioning"); isFxTransitioning=false; fxSuppressObserver=false; clearFxTimers();
+  }catch(e){}
+}
 function goTo(idx, opts={}){
+  if(fxIsModalOpen()) return;
+  if(idx<0) idx=0;
   if(idx<0) idx=0;
   if(idx>=DATA.pages.length) idx=DATA.pages.length-1;
   // Đang chuyển cảnh thì bỏ qua lệnh mới — tránh giật / chồng hiệu ứng
@@ -980,7 +1080,7 @@ function observePages(){ stage.querySelectorAll(".page").forEach(p=>pageObserver
     const dx = x - sx, dy = y - sy, dt = Date.now() - st;
     // Ngang đủ dài + ngang trội hơn dọc + vuốt nhanh -> đổi trang
     if(Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy)*1.5 && dt < 800){
-      swiped = true;
+      swiped = true; window.__lastSwipeAt = Date.now(); setTimeout(()=>{ swiped=false; }, 300);
       if(dx < 0) goTo(current + 1);
       else goTo(current - 1);
     }
@@ -993,7 +1093,7 @@ function observePages(){ stage.querySelectorAll(".page").forEach(p=>pageObserver
     stageEl.addEventListener("mousedown", e=>{ if(isBlocked(e.target)) return; mouseDown=true; onStart(e.clientX, e.clientY, e.target); });
     window.addEventListener("mouseup", e=>{ if(!mouseDown) return; mouseDown=false; onEnd(e.clientX, e.clientY, e.target); });
     // Nếu vừa kéo để lật trang thì chặn click mở link ngay sau đó
-    stageEl.addEventListener("click", e=>{ if(swiped){ e.stopPropagation(); e.preventDefault(); swiped=false; } }, true);
+    stageEl.addEventListener("click", e=>{ if(swiped && (Date.now() - (window.__lastSwipeAt||0)) < 250){ e.stopPropagation(); e.preventDefault(); } swiped=false; }, true);
   }
 })();
 // Phím mũi tên / PageUp / PageDown để lật trang 3D
@@ -1146,6 +1246,7 @@ function openLightbox(idx){
   }
   document.getElementById("lbTitle").textContent = item.entryTitle || item.caption || "";
   document.getElementById("lbDesc").textContent = item.entryDesc || "";
+  try{ fxForceClearTransition(); }catch(e){}
   lightbox.classList.remove("closing"); lightbox.classList.add("open");
   document.body.style.overflow="hidden";
 }
@@ -1284,11 +1385,26 @@ function openEdit(){
   document.getElementById("f_bgType").value = DATA.background.type||"video";
   document.getElementById("f_bgVideo").value = DATA.background.video||"";
   document.getElementById("f_bgImage").value = DATA.background.image||"";
+  // Xem trước nền ngay khi gõ / đổi — không cần bấm Lưu mới thấy
+  try{
+    const _bgType = document.getElementById("f_bgType"), _bgV = document.getElementById("f_bgVideo"), _bgI = document.getElementById("f_bgImage");
+    const _previewBg = ()=>{
+      if(!DATA.background) DATA.background = {type:"video", video:"", image:""};
+      DATA.background.type = _bgType ? _bgType.value : DATA.background.type;
+      DATA.background.video = _bgV ? _bgV.value.trim() : DATA.background.video;
+      DATA.background.image = _bgI ? _bgI.value.trim() : DATA.background.image;
+      applyBackground();
+    };
+    [_bgType, _bgV, _bgI].forEach(el=>{
+      if(el && !el.dataset.bgPreviewBound){ el.dataset.bgPreviewBound = "1"; el.addEventListener("change", _previewBg); el.addEventListener("input", _previewBg); }
+    });
+  }catch(e){}
   renderLinksEditor();
   renderMusicPlaylistEditor();
   renderEntryPageSelect();
   renderEntriesEditor();
   bindProfileUploads();
+  try{ fxForceClearTransition(); }catch(e){}
   editModal.classList.add("open");
   document.body.style.overflow="hidden";
   playTone(660,0.1);
@@ -1508,6 +1624,7 @@ function openExport(){
   try{ if(editModal.classList.contains("open")) saveEdit(); }catch(e){}
   buildExportLinks();
   editModal.classList.remove("open");
+  try{ fxForceClearTransition(); }catch(e){}
   exportModal.classList.add("open");
   document.body.style.overflow="hidden";
   playTone(780,0.14);
