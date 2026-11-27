@@ -46,7 +46,7 @@ img,video{display:block;max-width:100%}
 .nav-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(124,92,255,.35)}
 /* ===== KHUNG TRANG ===== */
-.wrap{max-width:1120px;margin:0 auto;padding:96px 16px 130px}
+.wrap{max-width:1120px;margin:0 auto;padding:122px 16px 130px}
 .stage{position:relative;min-height:620px}
 .page{position:absolute;inset:0;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity,filter}
 .page.active{position:relative;opacity:1;pointer-events:auto;visibility:visible}
@@ -164,13 +164,95 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 .lb-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(10px);background:#fff;color:#111;padding:11px 16px;border-radius:999px;font-weight:700;font-size:13.5px;opacity:0;pointer-events:none;transition:.3s;z-index:120;box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== NÚT CHỈNH SỬA + MODAL SỬA / XUẤT LINK ===== */
+.edit-btn{margin-left:10px;background:linear-gradient(135deg,#ff5e8a,#7c5cff);color:#fff;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 8px 22px rgba(255,94,138,.4);flex-shrink:0;transition:.2s}
+.edit-btn:hover{transform:translateY(-1px) scale(1.03)}
+.edit-fab{position:fixed;right:16px;bottom:92px;z-index:65;background:linear-gradient(135deg,#ff5e8a,#7c5cff);color:#fff;padding:13px 18px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 14px 32px rgba(255,94,138,.5);display:flex;gap:7px;align-items:center}
+.edit-modal{position:fixed;inset:0;z-index:200;background:rgba(3,3,10,.88);backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.edit-modal.open{display:flex;animation:enterFade .3s ease both}
+.edit-box{width:min(760px,100%);background:#141422;border:1px solid rgba(255,255,255,.16);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;margin:auto}
+.edit-box.small{width:min(620px,100%);padding:22px}
+.edit-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
+.edit-head h2{font-size:21px}
+.edit-head button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);font-size:16px}
+.edit-tabs{display:flex;gap:6px;padding:14px 20px 0;flex-wrap:wrap}
+.edit-tab{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:700}
+.edit-tab.active{background:#fff;color:#111}
+.edit-body{padding:16px 20px;max-height:62vh;overflow-y:auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:700;letter-spacing:.02em}
+.field input,.field textarea,.field select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:14px;font-family:inherit;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#ff5e8a;background:rgba(255,255,255,.1)}
+.field textarea{min-height:72px;resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.link-item,.entry-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:13px;margin-bottom:12px;position:relative}
+.link-item h4,.entry-item h4{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.mini-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.mini-btn.danger{background:rgba(255,80,80,.18);border-color:rgba(255,80,80,.35);color:#ffb3b3}
+.add-btn{width:100%;padding:12px;border-radius:14px;border:1px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.04);font-weight:800;font-size:14px}
+.edit-foot{padding:14px 20px 18px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.2)}
+.edit-foot button{padding:11px 16px;border-radius:999px;font-weight:800;font-size:13.5px}
+.edit-foot .primary{background:#fff;color:#111}
+.edit-foot .export{background:linear-gradient(135deg,#ff5e8a,#7c5cff);color:#fff}
+.export-box label{display:block;font-size:12.5px;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.export-box textarea{width:100%;min-height:74px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#fff;font-size:12px;word-break:break-all;resize:vertical}
+.export-box .copy-btn{width:100%;margin-top:6px;padding:11px;border-radius:12px;background:#fff;color:#111;font-weight:800}
+.export-box .copy-btn.secondary{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+@media(max-width:720px){.field-row{grid-template-columns:1fr}.edit-fab{bottom:150px;right:12px;padding:11px 14px;font-size:13px}}
+
+
+/* ===== FIX: TOPBAR 2 HÀNG - NÚT SỬA LUÔN THẤY, KHÔNG BỊ NAV ĐẨY MẤT ===== */
+.topbar-inner{flex-direction:column;align-items:stretch;gap:8px;padding:10px 16px 8px}
+.top-row{display:flex;align-items:center;gap:10px}
+.top-row .edit-btn{margin-left:auto}
+.nav{margin-left:0;width:100%}
+.edit-btn{flex-shrink:0}
+/* ===== NHẠC: THU NHỎ + KÉO NHƯ YOUTUBE ===== */
+.bottombar{transition:transform .35s var(--ease), opacity .3s}
+.bottombar.collapsed{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.bottombar-grip{width:100%;display:flex;justify-content:center;padding:0 0 6px;cursor:grab;touch-action:none}
+.bottombar-grip span{width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.28);display:block}
+.collapse-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.mini-music{position:fixed;z-index:70;display:none;align-items:center;gap:8px;background:rgba(14,14,26,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 10px 8px 8px;box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:grab;touch-action:none;user-select:none;max-width:280px}
+.mini-music.show{display:flex;animation:enterFade .3s ease both}
+.mini-music:active{cursor:grabbing}
+.mini-music .mini-play{width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.mini-music .mini-info{min-width:0;flex:1}
+.mini-music .mini-info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.mini-music .mini-info span{font-size:11px;color:var(--muted);white-space:nowrap}
+.mini-music .mini-expand{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.mini-music .mini-drag{font-size:12px;color:var(--muted);flex-shrink:0}
+.owner-unlock{position:fixed;right:12px;bottom:12px;z-index:75;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;display:none}
+.owner-unlock.show{display:block}
+.edit-fab{bottom:96px}
+@media(max-width:720px){.topbar-inner{padding:10px 12px 8px}.edit-btn{padding:8px 12px;font-size:12.5px}.mini-music{max-width:230px}}
+/* ===== PLAYLIST NHẠC NỀN ===== */
+.music-nav{display:flex;gap:6px;align-items:center}
+.music-nav button{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:14px}
+.music-nav button:hover{background:#fff;color:#111}
+.playlist-wrap{position:relative}
+.playlist-popup{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:#181828;border:1px solid rgba(255,255,255,.18);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:12px;display:none;z-index:80;max-height:340px;overflow-y:auto}
+.playlist-popup.open{display:block;animation:enterFade .25s ease both}
+.playlist-popup h4{font-size:13px;margin:2px 2px 8px}
+.pl-track{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.pl-track:hover{background:rgba(255,255,255,.07)}
+.pl-track.active{background:rgba(255,94,138,.18);border-color:rgba(255,94,138,.4)}
+.pl-track b{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-track span{font-size:11px;color:var(--muted);white-space:nowrap}
+.track-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px;margin-bottom:10px}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.preset-row button{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);font-size:12px;font-weight:700}
+
 /* ===== RESPONSIVE ===== */
 @media(max-width:720px){
   .topbar-inner{padding:10px 12px}
   .brand-name{font-size:14px}
   .logo-sub{display:none}
   .nav{margin-left:8px}
-  .wrap{padding:84px 12px 150px}
+  .wrap{padding:118px 12px 150px}
   .banner{height:210px;border-radius:20px}
   .profile-card{flex-direction:column;padding:18px;margin-top:-52px}
   .avatar{width:96px;height:96px;margin-top:-58px;border-width:3px}
@@ -195,12 +277,15 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div style="display:flex;align-items:center;gap:10px;min-width:0">
-      <div class="logo" id="logoLetter">D</div>
-      <div style="min-width:0">
-        <div class="brand-name" id="brandName">Nguyễn Hữu Dương</div>
-        <div class="logo-sub">Bio • Kỷ niệm • Kết nối</div>
+    <div class="top-row">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div class="logo" id="logoLetter">D</div>
+        <div style="min-width:0">
+          <div class="brand-name" id="brandName">Nguyễn Hữu Dương</div>
+          <div class="logo-sub">Bio • Kỷ niệm • Kết nối</div>
+        </div>
       </div>
+      <button class="edit-btn" id="editBtnTop">✏️ Chỉnh sửa</button>
     </div>
     <nav class="nav" id="topNav" aria-label="Chuyển trang"></nav>
   </div>
@@ -208,8 +293,10 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 
 <!-- THANH XUẤT LINK - chỉ hiện ở chế độ chủ sở hữu. Khi mở link ?view=1 sẽ tự ẩn -->
 <div class="adminbar" id="adminBar">
-  <p>🔒 Người xem chỉ xem & bấm link, không sửa được. Bạn là chủ bio: dùng các nút dưới để chia sẻ. Để có link thật, tải file này lên <b>Netlify Drop / GitHub Pages / Vercel</b> rồi gửi link đó.</p>
-  <button class="chip-btn primary" id="btnCopyViewLink">🔗 Sao chép link xem</button>
+  <p>👋 Bạn là chủ bio. Bấm <b>✏️ Chỉnh sửa</b> để sửa tên, bio, thêm bao nhiêu link tùy thích. Sửa xong bấm <b>🔗 Xuất thành link</b> để gửi cho người khác — link đó chỉ xem, không sửa được.</p>
+  <button class="chip-btn primary" id="btnEditAdmin">✏️ Chỉnh sửa Bio</button>
+  <button class="chip-btn primary" id="btnExportAdmin">🔗 Xuất thành link</button>
+  <button class="chip-btn" id="btnCopyViewLink">🔗 Sao chép link xem</button>
   <button class="chip-btn" id="btnCopyDataLink">✨ Sao chép link kèm dữ liệu</button>
   <button class="chip-btn" id="btnDownload">⬇ Tải file HTML này</button>
   <button class="chip-btn" id="btnPreviewView">👁 Xem như khách</button>
@@ -222,20 +309,115 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
 </main>
 
 <!-- THANH NHẠC + CỠ CHỮ -->
-<div class="bottombar">
-  <button class="music-btn" id="musicToggle" title="Bật / tắt nhạc">▶</button>
-  <div class="music-info">
-    <b id="musicTitle">Nhạc nền — Chill & Cảm xúc</b>
-    <span id="musicStatus">Bấm ▶ để phát • Nhạc chạy xuyên suốt các trang</span>
+<div class="bottombar" id="bottomBar">
+  <div class="bottombar-grip" id="bottomGrip" title="Kéo xuống để thu nhỏ"><span></span></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%">
+    <div class="music-nav"><button id="prevTrackBtn" title="Bài trước">⏮</button><button class="music-btn" id="musicToggle" title="Bật / tắt nhạc">▶</button><button id="nextTrackBtn" title="Bài tiếp">⏭</button></div>
+    <div class="music-info">
+      <b id="musicTitle">Nhạc nền — Chill & Cảm xúc</b>
+      <span id="musicStatus">Bấm ▶ để phát • Nhạc chạy xuyên suốt các trang</span>
+    </div>
+    <div class="playlist-wrap">
+      <button class="chip-btn" id="playlistToggleBtn">🎵 Danh sách (<span id="playlistCount">1</span>)</button>
+      <div class="playlist-popup" id="playlistPopup"><h4>🎵 Danh sách nhạc nền</h4><div id="playlistList"></div><p style="font-size:11.5px;color:var(--muted);margin-top:8px">Bấm vào bài để phát. Vào ✏️ Chỉnh sửa → 🎵 Nhạc & Nền để thêm / xóa bài tùy thích.</p></div>
+    </div>
+    <div class="music-controls">
+      <label>Âm lượng <input type="range" id="volRange" min="0" max="100" value="55"></label>
+      <label><input type="checkbox" id="loopCheck" checked> Lặp lại</label>
+      <label>Bắt đầu từ <input type="number" id="startTime" value="0" min="0" max="120" style="width:52px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:4px 6px"> giây</label>
+    </div>
+    <button class="chip-btn" id="fontMinus">A−</button>
+    <button class="chip-btn" id="fontPlus">A+</button>
+    <button class="chip-btn" id="fontItalic">I nghiêng</button>
+    <button class="collapse-btn" id="collapseMusicBtn" title="Thu nhỏ thanh nhạc">—</button>
   </div>
-  <div class="music-controls">
-    <label>Âm lượng <input type="range" id="volRange" min="0" max="100" value="55"></label>
-    <label><input type="checkbox" id="loopCheck" checked> Lặp lại</label>
-    <label>Bắt đầu từ <input type="number" id="startTime" value="0" min="0" max="120" style="width:52px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:4px 6px"> giây</label>
+</div>
+
+<!-- NHẠC THU NHỎ - KÉO ĐI ĐÂU CŨNG ĐƯỢC NHƯ YOUTUBE -->
+<div class="mini-music" id="miniMusic">
+  <span class="mini-drag">⋮⋮</span>
+  <button class="mini-play" id="miniPlayBtn">▶</button>
+  <div class="mini-info"><b id="miniTitle">Nhạc nền</b><span id="miniStatus">Bấm ▶ để phát • Kéo để di chuyển</span></div>
+  <button class="mini-expand" id="miniExpandBtn" title="Mở lại thanh nhạc">⛶</button>
+</div>
+
+<!-- Ở CHẾ ĐỘ XEM: CHỦ BIO BẤM ĐỂ VỀ CHẾ ĐỘ SỬA -->
+<button class="owner-unlock" id="ownerUnlockBtn">🔧 Bạn là chủ bio? Bấm để sửa</button>
+
+
+<button class="edit-fab" id="editFab">✏️ Chỉnh sửa Bio</button>
+
+<!-- MODAL CHỈNH SỬA - CHỈ CHỦ BIO THẤY, NGƯỜI XEM KHÔNG THẤY -->
+<div class="edit-modal" id="editModal" role="dialog" aria-modal="true">
+  <div class="edit-box">
+    <div class="edit-head"><h2>✏️ Chỉnh sửa Bio</h2><button id="closeEditBtn">✕</button></div>
+    <p style="padding:8px 20px 0;color:var(--muted);font-size:13.5px">Sửa xong bấm <b style="color:#fff">Lưu thay đổi</b> → bấm <b style="color:#fff">Xuất thành link</b> để gửi cho người khác. Link đó chỉ xem, không sửa được.</p>
+    <div class="edit-tabs" id="editTabs">
+      <button class="edit-tab active" data-tab="profile">👤 Profile</button>
+      <button class="edit-tab" data-tab="links">🔗 Liên kết</button>
+      <button class="edit-tab" data-tab="entries">📸 Kỷ niệm</button>
+      <button class="edit-tab" data-tab="music">🎵 Nhạc & Nền</button>
+    </div>
+    <div class="edit-body">
+      <div class="tab-panel active" data-panel="profile">
+        <div class="field-row"><div class="field"><label>Tên hiển thị</label><input id="f_name"></div><div class="field"><label>Username</label><input id="f_username" placeholder="@nhduongzt"></div></div>
+        <div class="field-row"><div class="field"><label>Nghề / Chức danh</label><input id="f_job"></div><div class="field"><label>Địa điểm</label><input id="f_location"></div></div>
+        <div class="field"><label>Tiểu sử ngắn</label><textarea id="f_bio"></textarea></div>
+        <div class="field"><label>Link ảnh Avatar (dán link ảnh)</label><input id="f_avatar" placeholder="https://..."></div>
+        <div class="field"><label>Kiểu Avatar</label><select id="f_avatarShape"><option value="round">Tròn</option><option value="square">Vuông bo góc</option></select></div>
+        <div class="field"><label>Banner là Video hay Ảnh?</label><select id="f_bannerType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
+        <div class="field"><label>Link Banner Video (.mp4)</label><input id="f_bannerVideo"></div>
+        <div class="field"><label>Link Banner Ảnh</label><input id="f_bannerImage"></div>
+        <div class="field"><label>Chữ trên Banner</label><input id="f_bannerTag"></div>
+      </div>
+      <div class="tab-panel" data-panel="links">
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Thêm <b style="color:#fff">bao nhiêu liên kết tùy thích</b> — mỗi link có ảnh + tiêu đề + mô tả riêng. Người xem bấm là mở tab mới.</p>
+        <div id="linksEditor"></div>
+        <button class="add-btn" id="addLinkBtn">+ Thêm liên kết mới</button>
+      </div>
+      <div class="tab-panel" data-panel="entries">
+        <div class="field"><label>Chọn trang để sửa kỷ niệm</label><select id="entryPageSelect"></select></div>
+        <div id="entriesEditor"></div>
+        <button class="add-btn" id="addEntryBtn">+ Thêm kỷ niệm mới vào trang này</button>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Mẹo: Ở ô “Ảnh / Video” nhập mỗi link 1 dòng. Link .mp4 sẽ tự nhận là video, còn lại là ảnh.</p>
+      </div>
+      <div class="tab-panel" data-panel="music">
+        <div style="background:linear-gradient(135deg,rgba(255,94,138,.18),rgba(124,92,255,.18));border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:13px;margin-bottom:14px"><b style="font-size:15px">🎵 Danh sách nhạc nền — thêm bao nhiêu bài tùy thích</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Thêm bằng link MP3, hoặc tải file nhạc từ máy lên. Hết bài này tự chuyển bài tiếp.</p><div id="musicPlaylistEditor" style="margin-top:10px"></div><button class="add-btn" id="addMusicBtn" type="button">+ Thêm bài nhạc bằng link</button><label class="add-btn" style="display:block;text-align:center;margin-top:8px;cursor:pointer">📁 Tải nhạc từ máy lên<input type="file" id="uploadMusicInput" accept="audio/*" style="display:none"></label><div class="preset-row"><span style="font-size:12px;color:var(--muted);width:100%">Gợi ý nhanh — bấm để thêm:</span><button type="button" onclick="addPresetMusic(1)">+ Chill 1</button><button type="button" onclick="addPresetMusic(2)">+ Chill 2</button><button type="button" onclick="addPresetMusic(3)">+ Chill 3</button><button type="button" onclick="addPresetMusic(4)">+ Lofi Demo</button></div></div>
+        <div class="field"><label>Tiêu đề nhạc (bài đầu tiên)</label><input id="f_musicTitle"></div>
+        <div class="field"><label>Link nhạc nền (.mp3) — bài đầu tiên</label><input id="f_musicSrc" placeholder="https://.../nhac.mp3"></div>
+        <div class="field-row"><div class="field"><label>Bắt đầu từ (giây)</label><input type="number" id="f_musicStart" min="0"></div><div class="field"><label>Âm lượng (0 - 100)</label><input type="number" id="f_musicVol" min="0" max="100"></div></div>
+        <div class="field"><label><input type="checkbox" id="f_musicLoop" style="width:auto"> Lặp lại nhạc</label></div>
+        <div class="field"><label>Nền toàn web là Video hay Ảnh?</label><select id="f_bgType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
+        <div class="field"><label>Link Video nền</label><input id="f_bgVideo"></div>
+        <div class="field"><label>Link Ảnh nền</label><input id="f_bgImage"></div>
+      </div>
+    </div>
+    <div class="edit-foot">
+      <button class="primary" id="saveEditBtn">💾 Lưu thay đổi</button>
+      <button class="export" id="exportFromEditBtn">🔗 Xuất thành link</button>
+      <button id="resetEditBtn">↺ Khôi phục mặc định</button>
+      <button id="cancelEditBtn">Đóng</button>
+    </div>
   </div>
-  <button class="chip-btn" id="fontMinus">A−</button>
-  <button class="chip-btn" id="fontPlus">A+</button>
-  <button class="chip-btn" id="fontItalic">I nghiêng</button>
+</div>
+
+<!-- MODAL XUẤT LINK -->
+<div class="edit-modal" id="exportModal" role="dialog" aria-modal="true">
+  <div class="edit-box small export-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>🔗 Link xem của bạn</h2><button id="closeExportBtn" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12)">✕</button></div>
+    <p style="color:var(--muted);font-size:13.5px;margin-top:8px">Link này <b style="color:#fff">chỉ xem, không sửa được</b>. Người nhận mở lên sẽ không thấy nút Chỉnh sửa, không thấy nút Xuất. Gửi qua Messenger, Zalo, TikTok đều được.</p>
+    <label>✅ LINK 1 — Gửi ngay, không cần upload (khuyên dùng)</label>
+    <textarea id="exportLinkDataUrl" readonly></textarea>
+    <button class="copy-btn" id="copyDataUrlBtn">📋 Sao chép Link 1 — Gửi ngay</button>
+    <label>🔗 LINK 2 — Link gọn (dùng khi bạn đã up file lên Netlify / GitHub Pages)</label>
+    <textarea id="exportLinkHash" readonly></textarea>
+    <button class="copy-btn secondary" id="copyHashBtn">📋 Sao chép Link 2 — Link gọn</button>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="copy-btn" id="downloadEditedBtn" style="flex:1">⬇ Tải file HTML đã sửa</button>
+      <button class="copy-btn secondary" id="closeExportBtn2" style="flex:1">Đóng</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Nếu Link 2 là link file:// thì nó chưa gửi được — hãy dùng Link 1, hoặc tải file HTML rồi kéo vào drop.netlify.com để có link thật.</p>
+  </div>
 </div>
 
 <!-- LIGHTBOX -->
@@ -354,7 +536,15 @@ try{
     if(decoded && decoded.profile) Object.assign(DATA, decoded);
   }
 }catch(e){ console.log("Không đọc được data từ link, dùng dữ liệu mặc định"); }
-const isViewMode = new URLSearchParams(location.search).get("view")==="1" || location.hash.includes("view=1") || location.hash.includes("data=");
+// Nếu là chủ bio (không phải link xem), load bản nháp đã lưu trước đó
+try{
+  const isViewForDraft = new URLSearchParams(location.search).get("view")==="1" || location.hash.includes("view=1") || location.hash.includes("data=");
+  if(!isViewForDraft){
+    const draft = localStorage.getItem("bio_draft_v2");
+    if(draft){ const d = JSON.parse(draft); if(d && d.profile) Object.assign(DATA, d); }
+  }
+}catch(e){}
+let isViewMode = new URLSearchParams(location.search).get("view")==="1" || location.hash.includes("view=1") || location.hash.includes("data=");
 
 /* ===== RENDER ===== */
 const stage = document.getElementById("stage");
@@ -517,11 +707,44 @@ const musicToggle = document.getElementById("musicToggle");
 const volRange = document.getElementById("volRange");
 const loopCheck = document.getElementById("loopCheck");
 const startInput = document.getElementById("startTime");
-audio.src = DATA.music.src;
-audio.loop = DATA.music.loop;
+// ===== PLAYLIST NHẠC NỀN =====
+if(!DATA.music.playlist || !DATA.music.playlist.length){
+  DATA.music.playlist = [{ title: DATA.music.title||"Nhạc nền", src: DATA.music.src, startTime: DATA.music.startTime||0 }];
+}
+let currentTrackIndex = 0;
+function getPlaylist(){ if(!DATA.music.playlist || !DATA.music.playlist.length) DATA.music.playlist=[{title:"Nhạc nền",src:DATA.music.src,startTime:0}]; return DATA.music.playlist; }
+function loadTrack(idx, autoplay){
+  const list = getPlaylist();
+  if(idx<0) idx=list.length-1; if(idx>=list.length) idx=0;
+  currentTrackIndex = idx;
+  const tr = list[idx];
+  audio.src = tr.src;
+  audio.loop = false;
+  audio.currentTime = tr.startTime||0;
+  startInput.value = tr.startTime||0;
+  document.getElementById("musicTitle").textContent = "🎵 " + (tr.title||("Bài "+(idx+1)));
+  document.getElementById("musicStatus").textContent = "Bài "+(idx+1)+"/"+list.length+" • Nhạc chạy xuyên suốt";
+  const pc=document.getElementById("playlistCount"); if(pc) pc.textContent=list.length;
+  const mt=document.getElementById("miniTitle"); if(mt) mt.textContent=tr.title||"Nhạc nền";
+  renderPlaylistPopup();
+  if(autoplay){ audio.play().catch(()=>{}); musicToggle.textContent="⏸"; syncMiniPlay(); }
+}
+function nextTrack(autoplay){ loadTrack(currentTrackIndex+1, autoplay!==false); }
+function prevTrack(autoplay){ loadTrack(currentTrackIndex-1, autoplay!==false); }
+function renderPlaylistPopup(){
+  const el=document.getElementById("playlistList"); if(!el) return;
+  el.innerHTML = getPlaylist().map((tr,i)=>`<div class="pl-track ${i===currentTrackIndex?"active":""}" onclick="playTrackFromList(${i})"><b>${esc(tr.title||("Bài "+(i+1)))}</b><span>${i===currentTrackIndex?"▶ Đang phát":"Bấm để phát"}</span></div>`).join("");
+}
+function playTrackFromList(i){ loadTrack(i, true); }
+function syncMiniPlay(){ const b=document.getElementById("miniPlayBtn"); if(b) b.textContent = audio.paused?"▶":"⏸"; const s=document.getElementById("miniStatus"); if(s) s.textContent = audio.paused?"Đã tạm dừng • Kéo để di chuyển":"Đang phát • Kéo để di chuyển"; }
+audio.addEventListener("ended", ()=>{
+  const list=getPlaylist();
+  if(list.length===1){ if(loopCheck.checked){ audio.currentTime = list[0].startTime||0; audio.play().catch(()=>{}); } return; }
+  if(loopCheck.checked) nextTrack(true);
+  else if(currentTrackIndex < list.length-1) nextTrack(true);
+});
+loadTrack(0, false);
 volRange.value = DATA.music.volume*100;
-startInput.value = DATA.music.startTime;
-document.getElementById("musicTitle").textContent = DATA.music.title;
 let baseVolume = DATA.music.volume;
 let fadeTimer=null;
 function fadeVolume(target, ms=600){
@@ -530,12 +753,52 @@ function fadeVolume(target, ms=600){
   fadeTimer=setInterval(()=>{ i++; audio.volume = Math.max(0, Math.min(1, from+step*i)); if(i>=steps) clearInterval(fadeTimer); }, interval);
 }
 function setPlaying(playing){
-  if(playing){ audio.currentTime = parseFloat(startInput.value||0); audio.play().catch(()=>{}); musicToggle.textContent="⏸"; document.getElementById("musicStatus").textContent="Đang phát • Nhạc chạy xuyên suốt"; }
-  else { audio.pause(); musicToggle.textContent="▶"; document.getElementById("musicStatus").textContent="Đã tạm dừng"; }
+  if(playing){ audio.currentTime = parseFloat(startInput.value||0); audio.play().catch(()=>{}); musicToggle.textContent="⏸"; document.getElementById("musicStatus").textContent="Đang phát • Nhạc chạy xuyên suốt"; syncMiniPlay(); }
+  else { audio.pause(); musicToggle.textContent="▶"; document.getElementById("musicStatus").textContent="Đã tạm dừng"; syncMiniPlay(); }
 }
 musicToggle.onclick = ()=>{ playTone(660,0.1); setPlaying(audio.paused); };
+document.getElementById("nextTrackBtn").onclick = ()=>{ playTone(700,0.1); const w=!audio.paused; nextTrack(w); if(w) setPlaying(true); };
+document.getElementById("prevTrackBtn").onclick = ()=>{ playTone(600,0.1); const w=!audio.paused; prevTrack(w); if(w) setPlaying(true); };
+document.getElementById("playlistToggleBtn").onclick = (e)=>{ e.stopPropagation(); document.getElementById("playlistPopup").classList.toggle("open"); };
+document.addEventListener("click", (e)=>{ const pop=document.getElementById("playlistPopup"); if(pop && !pop.contains(e.target) && e.target.id!=="playlistToggleBtn") pop.classList.remove("open"); });
+/* ===== NHẠC: THU NHỎ / MỞ LẠI / KÉO NHƯ YOUTUBE ===== */
+const bottomBar=document.getElementById("bottomBar"), miniMusic=document.getElementById("miniMusic");
+function collapseMusic(){ bottomBar.classList.add("collapsed"); miniMusic.classList.add("show"); syncMiniPlay(); }
+function expandMusic(){ bottomBar.classList.remove("collapsed"); miniMusic.classList.remove("show"); }
+document.getElementById("collapseMusicBtn").onclick = collapseMusic;
+document.getElementById("miniExpandBtn").onclick = (e)=>{ e.stopPropagation(); expandMusic(); };
+document.getElementById("miniPlayBtn").onclick = (e)=>{ e.stopPropagation(); playTone(660,0.1); setPlaying(audio.paused); };
+// Kéo grip của thanh nhạc xuống để thu nhỏ
+(function(){
+  const grip=document.getElementById("bottomGrip"); if(!grip) return;
+  let sy=null, dragging=false;
+  grip.addEventListener("touchstart", e=>{ sy=e.touches[0].clientY; }, {passive:true});
+  grip.addEventListener("touchmove", e=>{ if(sy===null) return; const dy=e.touches[0].clientY-sy; if(dy>60){ collapseMusic(); sy=null; } }, {passive:true});
+  grip.addEventListener("mousedown", e=>{ sy=e.clientY; dragging=true; });
+  window.addEventListener("mousemove", e=>{ if(!dragging||sy===null) return; if(e.clientY-sy>60){ collapseMusic(); dragging=false; sy=null; } });
+  window.addEventListener("mouseup", ()=>{ dragging=false; sy=null; });
+})();
+// Kéo mini player đi đâu cũng được - chuột + cảm ứng
+(function(){
+  let dragging=false, startX=0, startY=0, startL=0, startT=0, moved=false;
+  function posMini(){ const r=miniMusic.getBoundingClientRect(); miniMusic.style.left=r.left+"px"; miniMusic.style.top=r.top+"px"; miniMusic.style.right="auto"; miniMusic.style.bottom="auto"; miniMusic.style.transform="none"; }
+  function onDown(x,y){ dragging=true; moved=false; posMini(); startX=x; startY=y; const r=miniMusic.getBoundingClientRect(); startL=r.left; startT=r.top; }
+  function onMove(x,y){ if(!dragging) return; const dx=x-startX, dy=y-startY; if(Math.abs(dx)>6||Math.abs(dy)>6) moved=true; if(!moved) return; const nx=Math.max(8, Math.min(window.innerWidth-120, startL+dx)); const ny=Math.max(70, Math.min(window.innerHeight-70, startT+dy)); miniMusic.style.left=nx+"px"; miniMusic.style.top=ny+"px"; }
+  function onUp(){ dragging=false; }
+  miniMusic.addEventListener("touchstart", e=>{ if(e.target.closest("button")) return; onDown(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  miniMusic.addEventListener("touchmove", e=>{ onMove(e.touches[0].clientX, e.touches[0].clientY); if(moved) e.preventDefault(); }, {passive:false});
+  miniMusic.addEventListener("touchend", onUp);
+  miniMusic.addEventListener("mousedown", e=>{ if(e.target.closest("button")) return; onDown(e.clientX, e.clientY); });
+  window.addEventListener("mousemove", e=> onMove(e.clientX, e.clientY));
+  window.addEventListener("mouseup", onUp);
+  // Khi bấm vào mini mà không kéo -> mở lại thanh nhạc
+  miniMusic.addEventListener("click", e=>{ if(!moved && !e.target.closest("button")) expandMusic(); });
+})();
+// Vị trí mặc định của mini player
+(function(){ miniMusic.style.right="16px"; miniMusic.style.bottom="20px"; })();
+
 volRange.oninput = ()=>{ baseVolume = volRange.value/100; if(!lightbox.classList.contains("open")) audio.volume = baseVolume; };
-loopCheck.onchange = ()=>{ audio.loop = loopCheck.checked; };
+loopCheck.onchange = ()=>{ audio.loop = false; };
 startInput.onchange = ()=>{ if(!audio.paused){ audio.currentTime = parseFloat(startInput.value||0); } };
 
 /* ===== LIGHTBOX ===== */
@@ -631,8 +894,279 @@ document.getElementById("btnPreviewView").onclick = ()=>{
 /* ===== CHẾ ĐỘ XEM: ẨN THANH ADMIN ===== */
 if(isViewMode){
   const admin = document.getElementById("adminBar"); if(admin) admin.style.display="none";
+  ["editBtnTop","editFab"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display="none"; });
   document.getElementById("swipeHint").textContent = "Vuốt để chuyển trang • Bấm vào ảnh để xem toàn màn hình • Bấm thẻ để mở link";
+  // Hiện nút nhỏ "Chủ bio? Bấm để sửa" - người xem bấm cũng chỉ sửa bản copy trên máy họ, không sửa được file gốc của bạn
+  const unlock=document.getElementById("ownerUnlockBtn"); if(unlock) unlock.classList.add("show");
+  unlock.onclick = ()=>{
+    if(confirm("Bạn là chủ bio này đúng không?\n\nBấm OK để về chế độ Sửa.\nNgười xem bấm vào đây cũng chỉ sửa bản copy trên máy họ, không sửa được bio gốc của bạn.")){
+      isViewMode = false;
+      unlock.classList.remove("show");
+      ["editBtnTop","editFab"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=""; });
+      if(admin) admin.style.display="";
+      showToast("Đã về chế độ Sửa — nút ✏️ Chỉnh sửa đã hiện lại trên đầu trang!");
+    }
+  };
 }
+
+
+/* ===== ✏️ HỆ THỐNG CHỈNH SỬA — CHỈ CHỦ BIO THẤY ===== */
+const editModal = document.getElementById("editModal");
+const exportModal = document.getElementById("exportModal");
+let currentEntryPageId = DATA.pages.find(p=>p.type==="gallery")?.id || DATA.pages[1]?.id;
+
+function openEdit(){
+  if(isViewMode) return;
+  // Đổ dữ liệu hiện tại vào form
+  document.getElementById("f_name").value = DATA.profile.name||"";
+  document.getElementById("f_username").value = DATA.profile.username||"";
+  document.getElementById("f_job").value = DATA.profile.job||"";
+  document.getElementById("f_location").value = DATA.profile.location||"";
+  document.getElementById("f_bio").value = DATA.profile.bio||"";
+  document.getElementById("f_avatar").value = DATA.profile.avatar||"";
+  document.getElementById("f_avatarShape").value = DATA.profile.avatarShape||"round";
+  document.getElementById("f_bannerType").value = DATA.profile.bannerType||"video";
+  document.getElementById("f_bannerVideo").value = DATA.profile.bannerVideo||"";
+  document.getElementById("f_bannerImage").value = DATA.profile.bannerImage||"";
+  document.getElementById("f_bannerTag").value = DATA.profile.bannerTag||"";
+  document.getElementById("f_musicTitle").value = DATA.music.title||"";
+  document.getElementById("f_musicSrc").value = DATA.music.src||"";
+  document.getElementById("f_musicStart").value = DATA.music.startTime||0;
+  document.getElementById("f_musicVol").value = Math.round((DATA.music.volume||0.55)*100);
+  document.getElementById("f_musicLoop").checked = !!DATA.music.loop;
+  document.getElementById("f_bgType").value = DATA.background.type||"video";
+  document.getElementById("f_bgVideo").value = DATA.background.video||"";
+  document.getElementById("f_bgImage").value = DATA.background.image||"";
+  renderLinksEditor();
+  renderMusicPlaylistEditor();
+  renderEntryPageSelect();
+  renderEntriesEditor();
+  editModal.classList.add("open");
+  document.body.style.overflow="hidden";
+  playTone(660,0.1);
+}
+function closeEdit(){ editModal.classList.remove("open"); document.body.style.overflow=""; }
+function switchTab(tab){
+  document.querySelectorAll(".edit-tab").forEach(b=> b.classList.toggle("active", b.dataset.tab===tab));
+  document.querySelectorAll(".tab-panel").forEach(p=> p.classList.toggle("active", p.dataset.panel===tab));
+}
+document.querySelectorAll(".edit-tab").forEach(b=> b.onclick = ()=> switchTab(b.dataset.tab));
+
+function renderLinksEditor(){
+  const wrap = document.getElementById("linksEditor");
+  wrap.innerHTML = DATA.profile.links.map((l,i)=>`
+    <div class="link-item" data-link-idx="${i}">
+      <h4>Link #${i+1} <button class="mini-btn danger" onclick="removeLink(${i})">🗑 Xóa link này</button></h4>
+      <div class="field"><label>Tiêu đề</label><input data-l="title" value="${esc(l.title)}"></div>
+      <div class="field"><label>Mô tả ngắn</label><input data-l="desc" value="${esc(l.desc)}"></div>
+      <div class="field-row"><div class="field"><label>Nhãn (badge)</label><input data-l="badge" value="${esc(l.badge||"")}"></div><div class="field"><label>Link đích (bấm là mở)</label><input data-l="url" value="${esc(l.url)}" placeholder="https://..."></div></div>
+      <div class="field"><label>Link ảnh minh họa</label><input data-l="img" value="${esc(l.img)}" placeholder="https://.../anh.jpg"></div>
+    </div>`).join("") || "<p style='color:var(--muted);font-size:13px;margin-bottom:10px'>Chưa có link nào. Bấm + Thêm liên kết mới.</p>";
+}
+function removeLink(i){ DATA.profile.links.splice(i,1); renderLinksEditor(); showToast("Đã xóa link #"+(i+1)); }
+function collectLinksFromForm(){
+  const items = document.querySelectorAll("#linksEditor .link-item");
+  const out=[];
+  items.forEach(el=>{
+    const get = k => el.querySelector(`[data-l="${k}"]`)?.value.trim()||"";
+    if(get("title")||get("url")) out.push({ title:get("title")||"Liên kết", desc:get("desc")||"", badge:get("badge")||"Link", img:get("img")||"https://picsum.photos/seed/link"+Math.floor(Math.random()*999)+"/800/500", url:get("url")||"#" });
+  });
+  return out;
+}
+document.getElementById("addLinkBtn").onclick = ()=>{
+  DATA.profile.links.push({ title:"Link mới", desc:"Mô tả ngắn cho link này...", badge:"Mới", img:"https://picsum.photos/seed/linknew"+Date.now()+"/800/500", url:"https://" });
+  renderLinksEditor();
+  document.getElementById("linksEditor").lastElementChild?.scrollIntoView({behavior:"smooth", block:"center"});
+  showToast("Đã thêm 1 liên kết mới — điền thông tin rồi bấm Lưu nhé");
+};
+
+function renderEntryPageSelect(){
+  const sel = document.getElementById("entryPageSelect");
+  sel.innerHTML = DATA.pages.map(p=>`<option value="${p.id}" ${p.id===currentEntryPageId?"selected":""}>${esc(p.label)} — ${esc(p.id)}</option>`).join("");
+  sel.onchange = ()=>{ currentEntryPageId = sel.value; renderEntriesEditor(); };
+}
+function getCurrentEntryPage(){ return DATA.pages.find(p=>p.id===currentEntryPageId) || DATA.pages[1]; }
+function renderEntriesEditor(){
+  const page = getCurrentEntryPage();
+  const wrap = document.getElementById("entriesEditor");
+  if(!page.entries) page.entries=[];
+  wrap.innerHTML = page.entries.map((e,ei)=>`
+    <div class="entry-item" data-entry-idx="${ei}">
+      <h4>Kỷ niệm #${ei+1} <button class="mini-btn danger" onclick="removeEntry(${ei})">🗑 Xóa</button></h4>
+      <div class="field-row"><div class="field"><label>Ngày</label><input data-e="date" value="${esc(e.date)}"></div><div class="field"><label>Tiêu đề</label><input data-e="title" value="${esc(e.title)}"></div></div>
+      <div class="field"><label>Mô tả</label><textarea data-e="desc">${esc(e.desc)}</textarea></div>
+      <div class="field-row"><div class="field"><label>Link (để trống nếu không có)</label><input data-e="link" value="${esc(e.link||"")}"></div><div class="field"><label>Chữ trên nút link</label><input data-e="linkText" value="${esc(e.linkText||"")}"></div></div>
+      <div class="field"><label>Ảnh / Video — mỗi link 1 dòng (.mp4 = video)</label><textarea data-e="media">${(e.media||[]).map(m=>m.src).join("\n")}</textarea></div>
+    </div>`).join("") || "<p style='color:var(--muted);font-size:13px'>Trang này chưa có kỷ niệm nào.</p>";
+}
+function removeEntry(i){ const page=getCurrentEntryPage(); page.entries.splice(i,1); renderEntriesEditor(); showToast("Đã xóa kỷ niệm"); }
+function collectEntriesFromForm(){
+  const page = getCurrentEntryPage();
+  const items = document.querySelectorAll("#entriesEditor .entry-item");
+  const out=[];
+  items.forEach(el=>{
+    const get = k => el.querySelector(`[data-e="${k}"]`)?.value.trim()||"";
+    const mediaLines = get("media").split("\n").map(s=>s.trim()).filter(Boolean);
+    const media = mediaLines.map(src=>({ type: src.toLowerCase().includes(".mp4")?"video":"image", src, caption: get("title")||"Kỷ niệm" }));
+    if(get("title")||media.length) out.push({ date:get("date")||"Hôm nay", title:get("title")||"Kỷ niệm", desc:get("desc")||"", link:get("link")||"", linkText:get("linkText")||"Mở link →", media });
+  });
+  return out;
+}
+document.getElementById("addEntryBtn").onclick = ()=>{
+  const page=getCurrentEntryPage(); if(!page.entries) page.entries=[];
+  page.entries.push({ date:"Hôm nay", title:"Kỷ niệm mới", desc:"Mô tả kỷ niệm...", link:"", linkText:"", media:[{type:"image", src:"https://picsum.photos/seed/new"+Date.now()+"/900/650", caption:"Kỷ niệm mới"}] });
+  renderEntriesEditor(); showToast("Đã thêm kỷ niệm mới — điền rồi bấm Lưu");
+};
+
+
+/* ===== SỬA PLAYLIST NHẠC ===== */
+const PRESET_MUSIC = {
+  1:{title:"Chill 1 - SoundHelix", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", startTime:0},
+  2:{title:"Chill 2 - SoundHelix", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", startTime:0},
+  3:{title:"Chill 3 - SoundHelix", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", startTime:0},
+  4:{title:"Lofi Demo", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", startTime:0}
+};
+function addPresetMusic(n){
+  if(!DATA.music.playlist) DATA.music.playlist=[];
+  DATA.music.playlist.push({...PRESET_MUSIC[n]});
+  renderMusicPlaylistEditor();
+  showToast("Đã thêm: " + PRESET_MUSIC[n].title);
+}
+function renderMusicPlaylistEditor(){
+  const wrap=document.getElementById("musicPlaylistEditor"); if(!wrap) return;
+  if(!DATA.music.playlist || !DATA.music.playlist.length) DATA.music.playlist=[{title:DATA.music.title||"Nhạc nền",src:DATA.music.src,startTime:DATA.music.startTime||0}];
+  wrap.innerHTML = DATA.music.playlist.map((tr,i)=>`
+    <div class="track-item" data-track-idx="${i}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">🎵 Bài #${i+1}</b><button class="mini-btn danger" type="button" onclick="removeMusicTrack(${i})">🗑 Xóa</button></div>
+      <div class="field"><label>Tên bài</label><input data-m="title" value="${esc(tr.title||"")}"></div>
+      <div class="field"><label>Link nhạc (.mp3 / .m4a / link Drive...)</label><input data-m="src" value="${esc(tr.src||"")}" placeholder="https://.../nhac.mp3"></div>
+      <div class="field"><label>Bắt đầu từ (giây)</label><input type="number" data-m="startTime" value="${tr.startTime||0}" min="0"></div>
+    </div>`).join("");
+}
+function removeMusicTrack(i){ DATA.music.playlist.splice(i,1); if(!DATA.music.playlist.length) DATA.music.playlist=[{title:"Nhạc nền",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",startTime:0}]; renderMusicPlaylistEditor(); }
+function collectMusicFromForm(){
+  const items=document.querySelectorAll("#musicPlaylistEditor .track-item");
+  const out=[];
+  items.forEach(el=>{
+    const get=k=> el.querySelector(`[data-m="${k}"]`)?.value.trim()||"";
+    const src=get("src");
+    if(src) out.push({ title:get("title")||"Nhạc nền", src, startTime: parseFloat(el.querySelector('[data-m="startTime"]').value||0) });
+  });
+  return out.length?out:null;
+}
+document.addEventListener("click", (e)=>{
+  if(e.target && e.target.id==="addMusicBtn"){
+    if(!DATA.music.playlist) DATA.music.playlist=[];
+    DATA.music.playlist.push({title:"Bài mới "+(DATA.music.playlist.length+1), src:"", startTime:0});
+    renderMusicPlaylistEditor();
+    showToast("Đã thêm 1 bài mới — dán link nhạc rồi bấm Lưu");
+  }
+});
+document.addEventListener("change", (e)=>{
+  if(e.target && e.target.id==="uploadMusicInput"){
+    const file=e.target.files && e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      if(!DATA.music.playlist) DATA.music.playlist=[];
+      DATA.music.playlist.push({title: file.name.replace(/\.[^.]+$/,""), src: reader.result, startTime:0});
+      renderMusicPlaylistEditor();
+      showToast("Đã thêm nhạc từ máy: " + file.name + " — bấm Lưu để nghe");
+    };
+    reader.readAsDataURL(file);
+    e.target.value="";
+  }
+});
+
+function saveEdit(){
+  // Profile
+  DATA.profile.name = document.getElementById("f_name").value.trim() || DATA.profile.name;
+  DATA.profile.username = document.getElementById("f_username").value.trim();
+  DATA.profile.job = document.getElementById("f_job").value.trim();
+  DATA.profile.location = document.getElementById("f_location").value.trim();
+  DATA.profile.bio = document.getElementById("f_bio").value.trim();
+  DATA.profile.avatar = document.getElementById("f_avatar").value.trim() || DATA.profile.avatar;
+  DATA.profile.avatarShape = document.getElementById("f_avatarShape").value;
+  DATA.profile.bannerType = document.getElementById("f_bannerType").value;
+  DATA.profile.bannerVideo = document.getElementById("f_bannerVideo").value.trim();
+  DATA.profile.bannerImage = document.getElementById("f_bannerImage").value.trim();
+  DATA.profile.bannerTag = document.getElementById("f_bannerTag").value.trim();
+  // Links - không giới hạn số lượng
+  const newLinks = collectLinksFromForm();
+  if(newLinks.length) DATA.profile.links = newLinks;
+  // Entries của trang đang sửa
+  const newEntries = collectEntriesFromForm();
+  const page = getCurrentEntryPage(); page.entries = newEntries;
+  // Music & Bg
+  const newPlaylist = collectMusicFromForm();
+  if(newPlaylist){ DATA.music.playlist = newPlaylist; DATA.music.title = newPlaylist[0].title; DATA.music.src = newPlaylist[0].src; DATA.music.startTime = newPlaylist[0].startTime||0; }
+  DATA.music.title = document.getElementById("f_musicTitle").value.trim() || DATA.music.title;
+  DATA.music.src = document.getElementById("f_musicSrc").value.trim() || DATA.music.src;
+  DATA.music.startTime = parseFloat(document.getElementById("f_musicStart").value||0);
+  DATA.music.volume = Math.min(100, Math.max(0, parseFloat(document.getElementById("f_musicVol").value||55)))/100;
+  DATA.music.loop = document.getElementById("f_musicLoop").checked;
+  DATA.background.type = document.getElementById("f_bgType").value;
+  DATA.background.video = document.getElementById("f_bgVideo").value.trim();
+  DATA.background.image = document.getElementById("f_bgImage").value.trim();
+  // Lưu nháp + render lại
+  try{ localStorage.setItem("bio_draft_v2", JSON.stringify(DATA)); }catch(e){}
+  // Cập nhật nhạc ngay
+  try{ baseVolume = DATA.music.volume; volRange.value = baseVolume*100; loopCheck.checked = DATA.music.loop; loadTrack(0,false); renderPlaylistPopup(); }catch(e){}
+  buildPages();
+  // Giữ đúng trang đang xem
+  try{ const pages = stage.querySelectorAll(".page"); pages.forEach((p,i)=> p.classList.toggle("active", i===current)); navEl.querySelectorAll(".nav-btn").forEach((b,i)=> b.classList.toggle("active", i===current)); dotsEl.querySelectorAll(".dot").forEach((d,i)=> d.classList.toggle("active", i===current)); }catch(e){}
+  showToast("✅ Đã lưu! Giờ bấm Xuất thành link để gửi cho người khác.");
+}
+
+function buildExportLinks(){
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(DATA))));
+  const hashLink = baseUrl() + "#data=" + encodeURIComponent(encoded) + "&view=1";
+  // Link 1: Data URL - mở trực tiếp không cần upload, tự mang theo dữ liệu + chế độ xem
+  const htmlBase = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const dataUrl = "data:text/html;charset=utf-8," + encodeURIComponent(htmlBase) + "#data=" + encodeURIComponent(encoded) + "&view=1";
+  document.getElementById("exportLinkHash").value = hashLink;
+  document.getElementById("exportLinkDataUrl").value = dataUrl;
+  return { hashLink, dataUrl };
+}
+function openExport(){
+  if(isViewMode) return;
+  // Chỉ lưu nếu người dùng đang mở bảng sửa (tránh ghi đè khi bấm Xuất từ ngoài)
+  try{ if(editModal.classList.contains("open")) saveEdit(); }catch(e){}
+  buildExportLinks();
+  editModal.classList.remove("open");
+  exportModal.classList.add("open");
+  document.body.style.overflow="hidden";
+  playTone(780,0.14);
+}
+function closeExport(){ exportModal.classList.remove("open"); document.body.style.overflow=""; }
+
+// Gắn nút
+document.getElementById("editBtnTop").onclick = openEdit;
+document.getElementById("editFab").onclick = openEdit;
+document.getElementById("btnEditAdmin").onclick = openEdit;
+document.getElementById("btnExportAdmin").onclick = openExport;
+document.getElementById("exportFromEditBtn").onclick = openExport;
+document.getElementById("closeEditBtn").onclick = closeEdit;
+document.getElementById("cancelEditBtn").onclick = closeEdit;
+document.getElementById("saveEditBtn").onclick = saveEdit;
+document.getElementById("resetEditBtn").onclick = ()=>{ if(confirm("Khôi phục về dữ liệu mặc định? Bản nháp đã sửa sẽ bị xóa.")){ localStorage.removeItem("bio_draft_v2"); location.reload(); } };
+document.getElementById("closeExportBtn").onclick = closeExport;
+document.getElementById("closeExportBtn2").onclick = closeExport;
+document.getElementById("copyDataUrlBtn").onclick = async ()=>{ const v=document.getElementById("exportLinkDataUrl").value; const ok=await copyText(v); showToast(ok?"✅ Đã sao chép Link 1 — gửi ngay cho người khác!":"Hãy bôi đen và copy Link 1 thủ công"); };
+document.getElementById("copyHashBtn").onclick = async ()=>{ const v=document.getElementById("exportLinkHash").value; const ok=await copyText(v); showToast(ok?"✅ Đã sao chép Link 2 — link gọn!":"Hãy copy Link 2 thủ công"); };
+document.getElementById("downloadEditedBtn").onclick = ()=>{
+  // Tải file HTML đã chứa sẵn dữ liệu mới nhất (để up lên Netlify nếu muốn)
+  try{ if(editModal.classList.contains("open")) saveEdit(); }catch(e){}
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:"text/html"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="bio-ca-nhan-da-sua.html"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  showToast("⬇ Đã tải file HTML đã sửa — kéo file này vào drop.netlify.com để có link thật.");
+};
+// Ghi đè nút cũ trong adminbar để mở modal xuất thay vì copy lẻ
+try{
+  document.getElementById("btnCopyViewLink").onclick = openExport;
+  document.getElementById("btnCopyDataLink").onclick = openExport;
+}catch(e){}
+
 
 buildPages();
 </script>
