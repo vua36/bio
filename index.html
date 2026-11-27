@@ -563,7 +563,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <div class="field"><label>Chọn trang để sửa kỷ niệm</label><select id="entryPageSelect"></select></div>
         <div id="entriesEditor"></div>
         <button class="add-btn" id="addEntryBtn">+ Thêm kỷ niệm mới vào trang này</button>
-        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Mẹo: Ở ô “Ảnh / Video” nhập mỗi link 1 dòng. Link .mp4 sẽ tự nhận là video, còn lại là ảnh.</p>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Mẹo: Ở ô “Ảnh / Video” nhập mỗi link 1 dòng. Link video (mp4, webm, mov, ogg…) hoặc data:video sẽ tự nhận là video, còn lại là ảnh.</p>
       </div>
       <div class="tab-panel" data-panel="music">
         <div style="background:linear-gradient(135deg,rgba(255,94,138,.18),rgba(124,92,255,.18));border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:13px;margin-bottom:14px"><b style="font-size:15px">🎵 Danh sách nhạc nền — thêm bao nhiêu bài tùy thích</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Thêm bằng link MP3, hoặc tải file nhạc từ máy lên. Hết bài này tự chuyển bài tiếp.</p><div id="musicPlaylistEditor" style="margin-top:10px"></div><button class="add-btn" id="addMusicBtn" type="button">+ Thêm bài nhạc bằng link</button><label class="add-btn" style="display:block;text-align:center;margin-top:8px;cursor:pointer">📁 Tải nhạc từ máy lên<input type="file" id="uploadMusicInput" accept="audio/*" style="display:none"></label><div class="preset-row"><span style="font-size:12px;color:var(--muted);width:100%">Gợi ý nhanh — bấm để thêm:</span><button type="button" onclick="addPresetMusic(1)">+ Chill 1</button><button type="button" onclick="addPresetMusic(2)">+ Chill 2</button><button type="button" onclick="addPresetMusic(3)">+ Chill 3</button><button type="button" onclick="addPresetMusic(4)">+ Lofi Demo</button></div></div>
@@ -572,7 +572,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <div class="field-row"><div class="field"><label>Bắt đầu từ (giây)</label><input type="number" id="f_musicStart" min="0"></div><div class="field"><label>Âm lượng (0 - 100)</label><input type="number" id="f_musicVol" min="0" max="100"></div></div>
         <div class="field"><label><input type="checkbox" id="f_musicLoop" style="width:auto"> Lặp lại nhạc</label></div>
         <div class="field"><label>Nền toàn web là Video hay Ảnh?</label><select id="f_bgType"><option value="video">Video</option><option value="image">Ảnh</option></select></div>
-        <div class="field"><label>Video nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBgVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBgVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bgVideo" placeholder="Dán link .mp4 trực tiếp, hoặc link YouTube / Google Drive"><p style="font-size:12px;color:var(--muted);margin-top:6px">Link <b style="color:#fff">.mp4 trực tiếp</b> chạy ngay. Link <b style="color:#fff">YouTube / Drive</b> sẽ tự đổi sang dạng chạy được. Link trang web thường (vd: tiktok.com/...) dán vào đây sẽ không chạy được trong thẻ video.</p><p id="bgStatus" style="font-size:12px;margin-top:6px;color:#ffd166"></p></div>
+        <div class="field"><label>Video nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn video<input type="file" id="uploadBgVideoInput" accept="video/*" hidden></label><label class="upload-btn">📹 Quay video<input type="file" id="captureBgVideoInput" accept="video/*" capture="environment" hidden></label></div><input id="f_bgVideo" placeholder="Dán link video (mp4, webm, mov…) hoặc YouTube / Google Drive"><p style="font-size:12px;color:var(--muted);margin-top:6px">Hỗ trợ <b style="color:#fff">mọi định dạng video trình duyệt chạy được</b> (mp4, webm, ogg, mov…), file tải từ máy, <b style="color:#fff">YouTube</b> và <b style="color:#fff">Google Drive / Dropbox</b>. Link trang web thường (TikTok, Facebook…) không chạy được trong thẻ video.</p><p id="bgStatus" style="font-size:12px;margin-top:6px;color:#ffd166"></p></div>
         <div class="field"><label>Ảnh nền</label><div class="upload-row"><label class="upload-btn">📁 Chọn ảnh<input type="file" id="uploadBgImageInput" accept="image/*" hidden></label><label class="upload-btn">📷 Chụp ảnh<input type="file" id="captureBgImageInput" accept="image/*" capture="environment" hidden></label></div><input id="f_bgImage" placeholder="Có thể giữ ảnh hiện tại hoặc dùng link ảnh"></div>
       </div>
     </div>
@@ -624,7 +624,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
   - Thêm trang: copy 1 object trong DATA.pages, đổi id + label
   - Thêm kỷ niệm: copy 1 object trong entries
   - Ảnh: dán link ảnh bất kỳ (Unsplash, Picsum, link Drive công khai...)
-  - Video: dán link .mp4
+  - Video: dán link video (mp4, webm, mov…) hoặc upload file
   - Nhạc: dán link .mp3
 ============================================================ */
 const DATA = {
@@ -740,21 +740,41 @@ let allMedia = []; // để lightbox biết thứ tự
 function esc(s){ return String(s||"").replace(/</g,"&lt;"); }
 
 
-/* ===== NỀN VIDEO / ẢNH — chuẩn hoá link + ép play ===== */
+/* ===== NỀN VIDEO / ẢNH — chuẩn hoá link + ép play (hỗ trợ mọi định dạng video trình duyệt chạy được) ===== */
+function detectVideoMime(url){
+  const u = String(url||"").toLowerCase();
+  if(u.startsWith("data:video/")){
+    const m = u.match(/^data:(video\/[a-z0-9.+-]+)/i);
+    return m ? m[1] : "video/mp4";
+  }
+  if(/\.webm($|[?#])/i.test(u)) return "video/webm";
+  if(/\.ogv?($|[?#])/i.test(u) || /\.ogg($|[?#])/i.test(u)) return "video/ogg";
+  if(/\.mov($|[?#])/i.test(u)) return "video/quicktime";
+  if(/\.m4v($|[?#])/i.test(u)) return "video/x-m4v";
+  if(/\.mkv($|[?#])/i.test(u)) return "video/x-matroska";
+  if(/\.avi($|[?#])/i.test(u)) return "video/x-msvideo";
+  if(/\.3gp($|[?#])/i.test(u)) return "video/3gpp";
+  return "video/mp4";
+}
+function isLikelyVideoUrl(url){
+  const u = String(url||"").trim();
+  if(!u) return false;
+  if(u.startsWith("data:video/") || u.startsWith("blob:")) return true;
+  if(/(?:youtube\.com|youtu\.be)/i.test(u)) return true;
+  if(/drive\.google\.com/i.test(u) || /dropbox\.com/i.test(u)) return true;
+  return /\.(mp4|webm|ogg|ogv|mov|m4v|mkv|avi|3gp|mpeg|mpg)($|[?#])/i.test(u);
+}
 function normalizeBgVideoUrl(raw){
   const u = String(raw||"").trim();
   if(!u) return {kind:"empty", url:""};
   if(u.startsWith("data:") || u.startsWith("blob:")) return {kind:"direct", url:u};
-  // YouTube: watch?v=, youtu.be/, shorts/, embed/
   let m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
   if(m) return {kind:"youtube", id:m[1], url:u};
-  // Google Drive: /file/d/ID/ -> link tải trực tiếp
   m = u.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/);
   if(m) return {kind:"direct", url:"https://drive.google.com/uc?export=download&id=" + m[1]};
   m = u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
   if(u.includes("drive.google.com") && m) return {kind:"direct", url:"https://drive.google.com/uc?export=download&id=" + m[1]};
-  // Dropbox: ?dl=0 -> ?dl=1 mới tải được file gốc
-  if(u.includes("dropbox.com")) return {kind:"direct", url:u.replace(/([?&])dl=0/, "$1dl=1")};
+  if(u.includes("dropbox.com")) return {kind:"direct", url:u.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1")};
   return {kind:"direct", url:u};
 }
 let _bgErrorBound = false;
@@ -763,13 +783,13 @@ function applyBackground(){
   if(!bgV || !bgI) return;
   const type = DATA.background && DATA.background.type ? DATA.background.type : "video";
   const statusEl = document.getElementById("bgStatus");
-  // Reset hết trước — đây là chỗ cũ bị lỗi: chuyển Ảnh -> Video mà quên bật lại display cho video
   bgI.style.display = "none";
   bgV.style.display = "none";
   if(bgY) bgY.style.display = "none";
   try{ bgV.pause(); }catch(e){}
   if(bgY) bgY.src = "about:blank";
   if(type === "image"){
+    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
     const img = String((DATA.background && DATA.background.image) || "").trim();
     if(img){
       bgI.src = img;
@@ -778,10 +798,9 @@ function applyBackground(){
     }
     return;
   }
-  // type === video
   const raw = String((DATA.background && DATA.background.video) || "").trim();
   if(!raw){
-    // Không có video -> fallback sang ảnh nền để không bị màn hình đen
+    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
     const img = String((DATA.background && DATA.background.image) || "").trim();
     if(img){ bgI.src = img; bgI.style.display = "block"; }
     if(statusEl) statusEl.textContent = "⚠️ Chưa có link video nền — đang hiện ảnh nền thay thế.";
@@ -789,6 +808,7 @@ function applyBackground(){
   }
   const norm = normalizeBgVideoUrl(raw);
   if(norm.kind === "youtube"){
+    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
     if(bgY){
       bgY.src = "https://www.youtube.com/embed/" + norm.id + "?autoplay=1&mute=1&loop=1&playlist=" + norm.id + "&controls=0&playsinline=1&rel=0&modestbranding=1";
       bgY.style.display = "block";
@@ -796,32 +816,52 @@ function applyBackground(){
     if(statusEl) statusEl.textContent = "▶️ Đang chạy video YouTube làm nền.";
     return;
   }
-  // Video trực tiếp .mp4 / .webm / data: / blob:
+  // Video trực tiếp: mp4, webm, ogg, mov, data:, blob:, Drive, Dropbox…
   bgV.style.display = "block";
   bgV.muted = true;
   bgV.setAttribute("muted", "");
   bgV.setAttribute("playsinline", "");
-  // Chỉ gán lại src khi khác link cũ — gán lại cùng link sẽ làm video nháy / đứng
+  bgV.setAttribute("webkit-playsinline", "");
+  bgV.setAttribute("playsInline", "");
   const absRaw = norm.url;
-  if(bgV.getAttribute("data-bg-src") !== absRaw){
+  const mime = detectVideoMime(absRaw);
+  const needReload = bgV.getAttribute("data-bg-src") !== absRaw || !bgV.currentSrc;
+  if(needReload){
+    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); }catch(e){}
     bgV.setAttribute("data-bg-src", absRaw);
-    bgV.src = absRaw;
-    try{ bgV.load(); }catch(e){}
+    try{
+      const source = document.createElement("source");
+      source.src = absRaw;
+      if(mime) source.type = mime;
+      bgV.appendChild(source);
+      bgV.src = absRaw;
+      bgV.load();
+    }catch(e){
+      bgV.src = absRaw;
+      try{ bgV.load(); }catch(_){}
+    }
   }
-  const p = bgV.play ? bgV.play() : null;
-  if(p && p.catch) p.catch(()=>{ /* trình duyệt chặn autoplay — thử lại khi người dùng chạm lần đầu */ });
-  if(statusEl) statusEl.textContent = "▶️ Đang chạy video nền. Nếu video không hiện, kiểm tra lại link có phải file .mp4 trực tiếp không.";
-  // Gắn 1 lần duy nhất: video lỗi -> fallback ảnh + báo rõ
+  const tryPlay = ()=>{
+    const p = bgV.play ? bgV.play() : null;
+    if(p && p.catch) p.catch(()=>{});
+  };
+  tryPlay();
+  bgV.addEventListener("canplay", tryPlay, {once:true});
+  bgV.addEventListener("loadeddata", tryPlay, {once:true});
+  if(statusEl){
+    const fmt = mime.replace("video/","").toUpperCase();
+    statusEl.textContent = "▶️ Đang chạy video nền (" + fmt + "). Hỗ trợ mp4, webm, ogg, mov… và file tải từ máy.";
+  }
   if(!_bgErrorBound){
     _bgErrorBound = true;
     bgV.addEventListener("error", ()=>{
+      if(bgV.style.display === "none") return;
       const img = String((DATA.background && DATA.background.image) || "").trim();
       if(img){ bgI.src = img; bgI.style.display = "block"; }
       const st = document.getElementById("bgStatus");
-      if(st) st.textContent = "❌ Video nền không tải được (link sai / bị chặn hotlink / không phải file .mp4 trực tiếp) — đang hiện ảnh nền thay thế.";
-      try{ showToast("❌ Video nền không tải được — đang hiện ảnh nền thay thế. Thử link .mp4 trực tiếp."); }catch(e){}
+      if(st) st.textContent = "❌ Video nền không tải được (link sai / server chặn hotlink / định dạng trình duyệt không hỗ trợ) — đang hiện ảnh nền thay thế. Thử mp4/webm hoặc tải file từ máy lên.";
+      try{ showToast("❌ Video nền không chạy được — thử file mp4/webm hoặc upload từ máy."); }catch(e){}
     }, true);
-    // Nếu người dùng chạm lần đầu mà video đang đứng -> ép play lại (qua được chặn autoplay)
     document.addEventListener("pointerdown", ()=>{ if(bgV && bgV.style.display!=="none" && bgV.paused){ try{ bgV.play(); }catch(e){} } }, {passive:true});
   }
 }
@@ -1494,7 +1534,7 @@ function collectEntriesFromForm(){
   items.forEach(el=>{
     const get = k => el.querySelector(`[data-e="${k}"]`)?.value.trim()||"";
     const mediaLines = get("media").split("\n").map(s=>s.trim()).filter(Boolean);
-    const media = mediaLines.map(src=>({ type: /(^data:video\/)|(.mp4($|[?#]))/i.test(src)?"video":"image", src, caption: get("title")||"Kỷ niệm" }));
+    const media = mediaLines.map(src=>({ type: /(^data:video\/)|(\.(mp4|webm|ogg|ogv|mov|m4v|mkv|avi|3gp|mpeg|mpg)($|[?#]))/i.test(src)?"video":"image", src, caption: get("title")||"Kỷ niệm" }));
     if(get("title")||media.length) out.push({ date:get("date")||"Hôm nay", title:get("title")||"Kỷ niệm", desc:get("desc")||"", link:get("link")||"", linkText:get("linkText")||"Mở link →", media });
   });
   return out;
