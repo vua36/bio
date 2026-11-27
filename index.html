@@ -557,7 +557,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
       <div class="tab-panel" data-panel="links">
         <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Thêm <b style="color:#fff">bao nhiêu liên kết tùy thích</b> — mỗi link có ảnh + tiêu đề + mô tả riêng. Người xem bấm là mở tab mới.</p>
         <div id="linksEditor"></div>
-        <button class="add-btn" id="addLinkBtn">+ Thêm liên kết mới</button>
+        <button type="button" class="add-btn" id="addLinkBtn">+ Thêm liên kết mới</button>
       </div>
       <div class="tab-panel" data-panel="entries">
         <div class="field"><label>Chọn trang để sửa kỷ niệm</label><select id="entryPageSelect"></select></div>
@@ -577,7 +577,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
       </div>
     </div>
     <div class="edit-foot">
-      <button class="primary" id="saveEditBtn">💾 Lưu thay đổi</button>
+      <button type="button" class="primary" id="saveEditBtn">💾 Lưu thay đổi</button>
       <button class="export" id="exportFromEditBtn">🔗 Xuất thành link</button>
       <button id="resetEditBtn">↺ Khôi phục mặc định</button>
       <button id="cancelEditBtn">Đóng</button>
@@ -740,29 +740,19 @@ let allMedia = []; // để lightbox biết thứ tự
 function esc(s){ return String(s||"").replace(/</g,"&lt;"); }
 
 
-/* ===== NỀN VIDEO / ẢNH — chuẩn hoá link + ép play (hỗ trợ mọi định dạng video trình duyệt chạy được) ===== */
+/* ===== NỀN VIDEO / ẢNH — hỗ trợ mp4/webm/ogg/mov + upload + YouTube/Drive ===== */
 function detectVideoMime(url){
   const u = String(url||"").toLowerCase();
   if(u.startsWith("data:video/")){
     const m = u.match(/^data:(video\/[a-z0-9.+-]+)/i);
-    return m ? m[1] : "video/mp4";
+    return m ? m[1] : "";
   }
   if(/\.webm($|[?#])/i.test(u)) return "video/webm";
   if(/\.ogv?($|[?#])/i.test(u) || /\.ogg($|[?#])/i.test(u)) return "video/ogg";
   if(/\.mov($|[?#])/i.test(u)) return "video/quicktime";
   if(/\.m4v($|[?#])/i.test(u)) return "video/x-m4v";
-  if(/\.mkv($|[?#])/i.test(u)) return "video/x-matroska";
-  if(/\.avi($|[?#])/i.test(u)) return "video/x-msvideo";
-  if(/\.3gp($|[?#])/i.test(u)) return "video/3gpp";
-  return "video/mp4";
-}
-function isLikelyVideoUrl(url){
-  const u = String(url||"").trim();
-  if(!u) return false;
-  if(u.startsWith("data:video/") || u.startsWith("blob:")) return true;
-  if(/(?:youtube\.com|youtu\.be)/i.test(u)) return true;
-  if(/drive\.google\.com/i.test(u) || /dropbox\.com/i.test(u)) return true;
-  return /\.(mp4|webm|ogg|ogv|mov|m4v|mkv|avi|3gp|mpeg|mpg)($|[?#])/i.test(u);
+  if(/\.mp4($|[?#])/i.test(u)) return "video/mp4";
+  return "";
 }
 function normalizeBgVideoUrl(raw){
   const u = String(raw||"").trim();
@@ -779,36 +769,45 @@ function normalizeBgVideoUrl(raw){
 }
 let _bgErrorBound = false;
 function applyBackground(){
-  const bgV = document.getElementById("bgVideo"), bgI = document.getElementById("bgImg"), bgY = document.getElementById("bgYoutube");
+  const bgV = document.getElementById("bgVideo");
+  const bgI = document.getElementById("bgImg");
+  const bgY = document.getElementById("bgYoutube");
   if(!bgV || !bgI) return;
-  const type = DATA.background && DATA.background.type ? DATA.background.type : "video";
+  const type = (DATA.background && DATA.background.type) ? DATA.background.type : "video";
   const statusEl = document.getElementById("bgStatus");
+
+  // Ẩn tất cả lớp nền trước
   bgI.style.display = "none";
   bgV.style.display = "none";
-  if(bgY) bgY.style.display = "none";
+  if(bgY){ bgY.style.display = "none"; try{ bgY.src = "about:blank"; }catch(e){} }
   try{ bgV.pause(); }catch(e){}
-  if(bgY) bgY.src = "about:blank";
+
   if(type === "image"){
-    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
+    try{ bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); bgV.load && bgV.load(); }catch(e){}
     const img = String((DATA.background && DATA.background.image) || "").trim();
     if(img){
       bgI.src = img;
       bgI.style.display = "block";
-      if(statusEl) statusEl.textContent = "";
+      if(statusEl) statusEl.textContent = "🖼️ Đang dùng ảnh nền.";
+    } else if(statusEl){
+      statusEl.textContent = "⚠️ Chưa có ảnh nền.";
     }
     return;
   }
+
+  // type === video
   const raw = String((DATA.background && DATA.background.video) || "").trim();
   if(!raw){
-    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
+    try{ bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
     const img = String((DATA.background && DATA.background.image) || "").trim();
     if(img){ bgI.src = img; bgI.style.display = "block"; }
-    if(statusEl) statusEl.textContent = "⚠️ Chưa có link video nền — đang hiện ảnh nền thay thế.";
+    if(statusEl) statusEl.textContent = "⚠️ Chưa có video nền — đang hiện ảnh nền thay thế.";
     return;
   }
+
   const norm = normalizeBgVideoUrl(raw);
   if(norm.kind === "youtube"){
-    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
+    try{ bgV.removeAttribute("src"); bgV.removeAttribute("data-bg-src"); }catch(e){}
     if(bgY){
       bgY.src = "https://www.youtube.com/embed/" + norm.id + "?autoplay=1&mute=1&loop=1&playlist=" + norm.id + "&controls=0&playsinline=1&rel=0&modestbranding=1";
       bgY.style.display = "block";
@@ -816,53 +815,41 @@ function applyBackground(){
     if(statusEl) statusEl.textContent = "▶️ Đang chạy video YouTube làm nền.";
     return;
   }
-  // Video trực tiếp: mp4, webm, ogg, mov, data:, blob:, Drive, Dropbox…
+
+  // Video trực tiếp (mp4/webm/ogg/mov/data/blob/Drive…)
   bgV.style.display = "block";
   bgV.muted = true;
+  bgV.defaultMuted = true;
   bgV.setAttribute("muted", "");
   bgV.setAttribute("playsinline", "");
   bgV.setAttribute("webkit-playsinline", "");
-  bgV.setAttribute("playsInline", "");
   const absRaw = norm.url;
-  const mime = detectVideoMime(absRaw);
-  const needReload = bgV.getAttribute("data-bg-src") !== absRaw || !bgV.currentSrc;
-  if(needReload){
-    try{ while(bgV.firstChild) bgV.removeChild(bgV.firstChild); bgV.removeAttribute("src"); }catch(e){}
+  if(bgV.getAttribute("data-bg-src") !== absRaw){
     bgV.setAttribute("data-bg-src", absRaw);
-    try{
-      const source = document.createElement("source");
-      source.src = absRaw;
-      if(mime) source.type = mime;
-      bgV.appendChild(source);
-      bgV.src = absRaw;
-      bgV.load();
-    }catch(e){
-      bgV.src = absRaw;
-      try{ bgV.load(); }catch(_){}
-    }
+    bgV.src = absRaw;
+    try{ bgV.load(); }catch(e){}
   }
-  const tryPlay = ()=>{
-    const p = bgV.play ? bgV.play() : null;
-    if(p && p.catch) p.catch(()=>{});
-  };
+  const tryPlay = ()=>{ try{ const p = bgV.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} };
   tryPlay();
-  bgV.addEventListener("canplay", tryPlay, {once:true});
-  bgV.addEventListener("loadeddata", tryPlay, {once:true});
+  bgV.oncanplay = tryPlay;
+  bgV.onloadeddata = tryPlay;
   if(statusEl){
-    const fmt = mime.replace("video/","").toUpperCase();
-    statusEl.textContent = "▶️ Đang chạy video nền (" + fmt + "). Hỗ trợ mp4, webm, ogg, mov… và file tải từ máy.";
+    const mime = detectVideoMime(absRaw);
+    statusEl.textContent = "▶️ Đang chạy video nền" + (mime ? " (" + mime.replace("video/","") + ")" : "") + ". Hỗ trợ mp4, webm, ogg, mov và file từ máy.";
   }
+
   if(!_bgErrorBound){
     _bgErrorBound = true;
     bgV.addEventListener("error", ()=>{
       if(bgV.style.display === "none") return;
       const img = String((DATA.background && DATA.background.image) || "").trim();
       if(img){ bgI.src = img; bgI.style.display = "block"; }
-      const st = document.getElementById("bgStatus");
-      if(st) st.textContent = "❌ Video nền không tải được (link sai / server chặn hotlink / định dạng trình duyệt không hỗ trợ) — đang hiện ảnh nền thay thế. Thử mp4/webm hoặc tải file từ máy lên.";
-      try{ showToast("❌ Video nền không chạy được — thử file mp4/webm hoặc upload từ máy."); }catch(e){}
+      if(statusEl) statusEl.textContent = "❌ Video nền không chạy được — thử mp4/webm hoặc upload từ máy. Đang hiện ảnh nền thay thế.";
+      try{ showToast("❌ Video nền lỗi — thử file khác hoặc đổi sang Ảnh nền."); }catch(e){}
     }, true);
-    document.addEventListener("pointerdown", ()=>{ if(bgV && bgV.style.display!=="none" && bgV.paused){ try{ bgV.play(); }catch(e){} } }, {passive:true});
+    document.addEventListener("pointerdown", ()=>{
+      if(bgV.style.display !== "none" && bgV.paused) tryPlay();
+    }, {passive:true});
   }
 }
 function buildPages(){
@@ -1433,6 +1420,7 @@ function openEdit(){
       DATA.background.type = _bgType ? _bgType.value : DATA.background.type;
       DATA.background.video = _bgV ? _bgV.value.trim() : DATA.background.video;
       DATA.background.image = _bgI ? _bgI.value.trim() : DATA.background.image;
+      try{ const bgV = document.getElementById("bgVideo"); if(bgV) bgV.removeAttribute("data-bg-src"); }catch(e){}
       applyBackground();
     };
     [_bgType, _bgV, _bgI].forEach(el=>{
@@ -1470,6 +1458,34 @@ function bindSingleUpload(inputId,targetId){
 }
 function bindProfileUploads(){
   [["uploadAvatarInput","f_avatar"],["captureAvatarInput","f_avatar"],["uploadBannerVideoInput","f_bannerVideo"],["captureBannerVideoInput","f_bannerVideo"],["uploadBannerImageInput","f_bannerImage"],["captureBannerImageInput","f_bannerImage"],["uploadBgVideoInput","f_bgVideo"],["captureBgVideoInput","f_bgVideo"],["uploadBgImageInput","f_bgImage"],["captureBgImageInput","f_bgImage"]].forEach(([a,b])=>bindSingleUpload(a,b));
+  // Tự đổi loại nền khi upload
+  const autoType = (inputId, typeVal, fieldId)=>{
+    const el = document.getElementById(inputId);
+    if(!el || el.dataset.autoTypeBound) return;
+    el.dataset.autoTypeBound = "1";
+    el.addEventListener("change", ()=>{
+      if(!(el.files && el.files[0])) return;
+      const t = document.getElementById("f_bgType");
+      if(t) t.value = typeVal;
+      if(!DATA.background) DATA.background = {type:typeVal, video:"", image:""};
+      DATA.background.type = typeVal;
+      // Sau khi file được đọc vào input (async) -> preview
+      setTimeout(()=>{
+        const field = document.getElementById(fieldId);
+        if(typeVal === "video"){
+          DATA.background.video = field ? field.value.trim() : DATA.background.video;
+        } else {
+          DATA.background.image = field ? field.value.trim() : DATA.background.image;
+        }
+        try{ const bgV = document.getElementById("bgVideo"); if(bgV) bgV.removeAttribute("data-bg-src"); }catch(e){}
+        applyBackground();
+      }, 400);
+    });
+  };
+  autoType("uploadBgVideoInput", "video", "f_bgVideo");
+  autoType("captureBgVideoInput", "video", "f_bgVideo");
+  autoType("uploadBgImageInput", "image", "f_bgImage");
+  autoType("captureBgImageInput", "image", "f_bgImage");
 }
 function renderLinksEditor(){
   if(document.getElementById("editModal")?.classList.contains("open") && document.querySelector("#linksEditor .link-item")) syncEditorDraft(false);
@@ -1499,12 +1515,26 @@ function collectLinksFromForm(){
   });
   return out;
 }
-document.getElementById("addLinkBtn").onclick = ()=>{
-  DATA.profile.links.push({ title:"Link mới", desc:"Mô tả ngắn cho link này...", badge:"Mới", img:"https://picsum.photos/seed/linknew"+Date.now()+"/800/500", url:"https://" });
-  renderLinksEditor();
-  document.getElementById("linksEditor").lastElementChild?.scrollIntoView({behavior:"smooth", block:"center"});
-  showToast("Đã thêm 1 liên kết mới — điền thông tin rồi bấm Lưu nhé");
-};
+(function bindAddLink(){
+  const btn = document.getElementById("addLinkBtn");
+  if(!btn) return;
+  btn.type = "button";
+  btn.addEventListener("click", function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    try{
+      if(!DATA.profile.links) DATA.profile.links = [];
+      DATA.profile.links.push({ title:"Link mới", desc:"Mô tả ngắn cho link này...", badge:"Mới", img:"https://picsum.photos/seed/linknew"+Date.now()+"/800/500", url:"https://" });
+      renderLinksEditor();
+      const last = document.getElementById("linksEditor")?.lastElementChild;
+      if(last && last.scrollIntoView) last.scrollIntoView({behavior:"smooth", block:"center"});
+      showToast("Đã thêm 1 liên kết mới — điền thông tin rồi bấm Lưu nhé");
+    }catch(err){
+      console.error(err);
+      showToast("❌ Không thêm được link: " + (err.message||"lỗi"));
+    }
+  });
+})();
 
 function renderEntryPageSelect(){
   const sel = document.getElementById("entryPageSelect");
@@ -1607,45 +1637,79 @@ document.addEventListener("change", (e)=>{
 document.addEventListener("input", e=>{ if(e.target.closest("#editModal")) scheduleDraftSave(); });
 document.addEventListener("change", e=>{ if(e.target.closest("#editModal")) scheduleDraftSave(); });
 function saveEdit(){
-  syncEditorDraft(true);
-  // Profile
-  DATA.profile.name = document.getElementById("f_name").value.trim() || DATA.profile.name;
-  DATA.profile.username = document.getElementById("f_username").value.trim();
-  DATA.profile.job = document.getElementById("f_job").value.trim();
-  DATA.profile.location = document.getElementById("f_location").value.trim();
-  DATA.profile.bio = document.getElementById("f_bio").value.trim();
-  DATA.profile.avatar = document.getElementById("f_avatar").value.trim() || DATA.profile.avatar;
-  DATA.profile.avatarShape = document.getElementById("f_avatarShape").value;
-  DATA.profile.bannerType = document.getElementById("f_bannerType").value;
-  DATA.profile.bannerVideo = document.getElementById("f_bannerVideo").value.trim();
-  DATA.profile.bannerImage = document.getElementById("f_bannerImage").value.trim();
-  DATA.profile.bannerTag = document.getElementById("f_bannerTag").value.trim();
-  DATA.profile.stats = collectStatsFromForm();
-  // Links - không giới hạn số lượng
-  const newLinks = collectLinksFromForm();
-  if(newLinks.length) DATA.profile.links = newLinks;
-  // Entries của trang đang sửa
-  const newEntries = collectEntriesFromForm();
-  const page = getCurrentEntryPage(); page.entries = newEntries;
-  // Music & Bg
-  const newPlaylist = collectMusicFromForm();
-  if(newPlaylist){ DATA.music.playlist = newPlaylist; DATA.music.title = newPlaylist[0].title; DATA.music.src = newPlaylist[0].src; DATA.music.startTime = newPlaylist[0].startTime||0; }
-  DATA.music.title = document.getElementById("f_musicTitle").value.trim() || DATA.music.title;
-  DATA.music.src = document.getElementById("f_musicSrc").value.trim() || DATA.music.src;
-  DATA.music.startTime = parseFloat(document.getElementById("f_musicStart").value||0);
-  DATA.music.volume = Math.min(100, Math.max(0, parseFloat(document.getElementById("f_musicVol").value||55)))/100;
-  DATA.music.loop = document.getElementById("f_musicLoop").checked;
-  DATA.background.type = document.getElementById("f_bgType").value;
-  DATA.background.video = document.getElementById("f_bgVideo").value.trim();
-  DATA.background.image = document.getElementById("f_bgImage").value.trim();
-  // Lưu nháp + render lại
-  persistDraft();
-  // Cập nhật nhạc ngay
-  try{ baseVolume = DATA.music.volume; volRange.value = baseVolume*100; loopCheck.checked = DATA.music.loop; loadTrack(0,false); renderPlaylistPopup(); }catch(e){}
-  buildPages();
-  // Giữ đúng trang đang xem
-  try{ observePages(); }catch(e){}
-  showToast("✅ Đã lưu! Giờ bấm Xuất thành link để gửi cho người khác.");
+  try{
+    syncEditorDraft(true);
+    const get = id => document.getElementById(id);
+    // Profile
+    DATA.profile.name = (get("f_name")?.value || "").trim() || DATA.profile.name;
+    DATA.profile.username = (get("f_username")?.value || "").trim();
+    DATA.profile.job = (get("f_job")?.value || "").trim();
+    DATA.profile.location = (get("f_location")?.value || "").trim();
+    DATA.profile.bio = (get("f_bio")?.value || "").trim();
+    DATA.profile.avatar = (get("f_avatar")?.value || "").trim() || DATA.profile.avatar;
+    DATA.profile.avatarShape = get("f_avatarShape")?.value || DATA.profile.avatarShape;
+    DATA.profile.bannerType = get("f_bannerType")?.value || DATA.profile.bannerType;
+    DATA.profile.bannerVideo = (get("f_bannerVideo")?.value || "").trim();
+    DATA.profile.bannerImage = (get("f_bannerImage")?.value || "").trim();
+    DATA.profile.bannerTag = (get("f_bannerTag")?.value || "").trim();
+    try{ DATA.profile.stats = collectStatsFromForm(); }catch(e){}
+    // Links
+    try{
+      const newLinks = collectLinksFromForm();
+      if(newLinks && newLinks.length) DATA.profile.links = newLinks;
+    }catch(e){ console.warn("links", e); }
+    // Entries
+    try{
+      const newEntries = collectEntriesFromForm();
+      const page = getCurrentEntryPage();
+      if(page) page.entries = newEntries;
+    }catch(e){ console.warn("entries", e); }
+    // Music
+    try{
+      const newPlaylist = collectMusicFromForm();
+      if(newPlaylist && newPlaylist.length){
+        DATA.music.playlist = newPlaylist;
+        DATA.music.title = newPlaylist[0].title;
+        DATA.music.src = newPlaylist[0].src;
+        DATA.music.startTime = newPlaylist[0].startTime||0;
+      }
+      DATA.music.title = (get("f_musicTitle")?.value || "").trim() || DATA.music.title;
+      DATA.music.src = (get("f_musicSrc")?.value || "").trim() || DATA.music.src;
+      DATA.music.startTime = parseFloat(get("f_musicStart")?.value || 0);
+      DATA.music.volume = Math.min(100, Math.max(0, parseFloat(get("f_musicVol")?.value || 55)))/100;
+      DATA.music.loop = !!get("f_musicLoop")?.checked;
+    }catch(e){ console.warn("music", e); }
+    // Background — quan trọng: luôn ghi và ép áp dụng lại
+    if(!DATA.background) DATA.background = { type:"video", video:"", image:"" };
+    DATA.background.type = get("f_bgType")?.value || DATA.background.type || "video";
+    DATA.background.video = (get("f_bgVideo")?.value || "").trim();
+    DATA.background.image = (get("f_bgImage")?.value || "").trim();
+    // Nếu user đã điền ảnh nền mà type vẫn video + không có video -> tự chuyển sang ảnh
+    if(DATA.background.image && !DATA.background.video && DATA.background.type === "video"){
+      DATA.background.type = "image";
+      if(get("f_bgType")) get("f_bgType").value = "image";
+    }
+    persistDraft();
+    try{
+      baseVolume = DATA.music.volume;
+      if(volRange) volRange.value = baseVolume*100;
+      if(loopCheck) loopCheck.checked = DATA.music.loop;
+      loadTrack(0, false);
+      renderPlaylistPopup();
+    }catch(e){}
+    // Ép reload nền (xóa cache src để chắc chắn đổi)
+    try{
+      const bgV = document.getElementById("bgVideo");
+      if(bgV) bgV.removeAttribute("data-bg-src");
+    }catch(e){}
+    buildPages();
+    try{ applyBackground(); }catch(e){ console.warn("bg", e); }
+    try{ observePages(); }catch(e){}
+    showToast("✅ Đã lưu! Nền và nội dung đã cập nhật.");
+  }catch(err){
+    console.error(err);
+    try{ showToast("❌ Lỗi khi lưu: " + (err && err.message ? err.message : "không xác định")); }catch(e){}
+  }
 }
 
 function buildExportLinks(){
@@ -1679,7 +1743,12 @@ document.getElementById("btnExportAdmin").onclick = openExport;
 document.getElementById("exportFromEditBtn").onclick = openExport;
 document.getElementById("closeEditBtn").onclick = closeEdit;
 document.getElementById("cancelEditBtn").onclick = closeEdit;
-document.getElementById("saveEditBtn").onclick = saveEdit;
+(function bindSave(){
+  const btn = document.getElementById("saveEditBtn");
+  if(!btn) return;
+  btn.type = "button";
+  btn.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); saveEdit(); });
+})();
 document.getElementById("resetEditBtn").onclick = ()=>{ if(confirm("Khôi phục về dữ liệu mặc định? Bản nháp đã sửa sẽ bị xóa.")){ localStorage.removeItem("bio_draft_v2"); location.reload(); } };
 document.getElementById("closeExportBtn").onclick = closeExport;
 document.getElementById("closeExportBtn2").onclick = closeExport;
