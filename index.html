@@ -557,8 +557,8 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
       <div class="tab-panel" data-panel="links">
         <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Thêm <b style="color:#fff">bao nhiêu liên kết tùy thích</b> — mỗi link có ảnh + tiêu đề + mô tả riêng. Người xem bấm là mở tab mới.</p>
         <div id="linksEditor"></div>
-        <button type="button" class="add-btn" id="addLinkBtn" onclick="window.addNewLink && window.addNewLink(event)">+ Thêm liên kết mới</button>
-        <p id="addLinkHint" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Nếu nút trên không bấm được, bấm vào đây: <a href="#" id="addLinkFallback" style="color:#fff;text-decoration:underline;font-weight:800" onclick="window.addNewLink && window.addNewLink(event); return false;">Thêm liên kết mới</a></p>
+        <button type="button" class="add-btn" id="addLinkBtn">+ Thêm liên kết mới</button>
+        <p id="addLinkHint" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Nếu nút trên không bấm được, bấm vào đây: <a href="#" id="addLinkFallback" style="color:#fff;text-decoration:underline;font-weight:800">Thêm liên kết mới</a></p>
       </div>
       <div class="tab-panel" data-panel="entries">
         <div class="field"><label>Chọn trang để sửa kỷ niệm</label><select id="entryPageSelect"></select></div>
@@ -567,7 +567,7 @@ input[type=range]{accent-color:#ff5e8a;width:90px}
         <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Mẹo: Ở ô “Ảnh / Video” nhập mỗi link 1 dòng. Link video (mp4, webm, mov, ogg…) hoặc data:video sẽ tự nhận là video, còn lại là ảnh.</p>
       </div>
       <div class="tab-panel" data-panel="music">
-        <div style="background:linear-gradient(135deg,rgba(255,94,138,.18),rgba(124,92,255,.18));border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:13px;margin-bottom:14px"><b style="font-size:15px">🎵 Danh sách nhạc nền — thêm bao nhiêu bài tùy thích</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Thêm bằng link MP3, hoặc tải file nhạc từ máy lên. Hết bài này tự chuyển bài tiếp.</p><div id="musicPlaylistEditor" style="margin-top:10px"></div><button class="add-btn" id="addMusicBtn" type="button">+ Thêm bài nhạc bằng link</button><label class="add-btn" style="display:block;text-align:center;margin-top:8px;cursor:pointer">📁 Tải nhạc từ máy lên<input type="file" id="uploadMusicInput" accept="audio/*" style="display:none"></label><div class="preset-row"><span style="font-size:12px;color:var(--muted);width:100%">Gợi ý nhanh — bấm để thêm:</span><button type="button" onclick="addPresetMusic(1)">+ Chill 1</button><button type="button" onclick="addPresetMusic(2)">+ Chill 2</button><button type="button" onclick="addPresetMusic(3)">+ Chill 3</button><button type="button" onclick="addPresetMusic(4)">+ Lofi Demo</button></div></div>
+        <div style="background:linear-gradient(135deg,rgba(255,94,138,.18),rgba(124,92,255,.18));border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:13px;margin-bottom:14px"><b style="font-size:15px">🎵 Danh sách nhạc nền — thêm bao nhiêu bài tùy thích</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Thêm bằng link MP3, hoặc tải file nhạc từ máy lên. Hết bài này tự chuyển bài tiếp.</p><div id="musicPlaylistEditor" style="margin-top:10px"></div><button class="add-btn" id="addMusicBtn" type="button">+ Thêm bài nhạc bằng link</button><label class="add-btn" style="display:block;text-align:center;margin-top:8px;cursor:pointer">📁 Tải nhạc từ máy lên<input type="file" id="uploadMusicInput" accept=".mp3,audio/mpeg,audio/mp3,audio/*" style="display:none"></label><div class="preset-row"><span style="font-size:12px;color:var(--muted);width:100%">Gợi ý nhanh — bấm để thêm:</span><button type="button" onclick="addPresetMusic(1)">+ Chill 1</button><button type="button" onclick="addPresetMusic(2)">+ Chill 2</button><button type="button" onclick="addPresetMusic(3)">+ Chill 3</button><button type="button" onclick="addPresetMusic(4)">+ Lofi Demo</button></div></div>
         <div class="field"><label>Tiêu đề nhạc (bài đầu tiên)</label><input id="f_musicTitle"></div>
         <div class="field"><label>Link nhạc nền (.mp3) — bài đầu tiên</label><input id="f_musicSrc" placeholder="https://.../nhac.mp3"></div>
         <div class="field-row"><div class="field"><label>Bắt đầu từ (giây)</label><input type="number" id="f_musicStart" min="0"></div><div class="field"><label>Âm lượng (0 - 100)</label><input type="number" id="f_musicVol" min="0" max="100"></div></div>
@@ -1151,6 +1151,28 @@ function drawParticles(){
 window.addEventListener("resize", initParticles);
 initParticles(); drawParticles();
 
+/* ===== LƯU FILE MP3 BẰNG INDEXEDDB (không vướng giới hạn localStorage) ===== */
+const AUDIO_DB_NAME = "bio_audio_files_v1";
+function openAudioDB(){
+  return new Promise((resolve,reject)=>{
+    if(!(window.indexedDB)) return reject(new Error("Trình duyệt không hỗ trợ lưu file âm thanh"));
+    const req=indexedDB.open(AUDIO_DB_NAME,1);
+    req.onupgradeneeded=()=>{ if(!req.result.objectStoreNames.contains("tracks")) req.result.createObjectStore("tracks"); };
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error||new Error("Không mở được kho MP3"));
+  });
+}
+async function saveAudioFile(file){
+  const db=await openAudioDB(), key="mp3_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+  await new Promise((resolve,reject)=>{ const tx=db.transaction("tracks","readwrite"); tx.objectStore("tracks").put(file,key); tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error||new Error("Không lưu được MP3")); });
+  db.close(); return "idb-audio:"+key;
+}
+async function getAudioObjectUrl(src){
+  if(!String(src||"").startsWith("idb-audio:")) return src;
+  const db=await openAudioDB(), key=src.slice("idb-audio:".length);
+  const file=await new Promise((resolve,reject)=>{ const req=db.transaction("tracks","readonly").objectStore("tracks").get(key); req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error); });
+  db.close(); if(!file) throw new Error("Không tìm thấy file MP3 đã lưu. Hãy chọn lại file.");
+  return URL.createObjectURL(file);
+}
 /* ===== NHẠC NỀN + FADE ÂM LƯỢNG ===== */
 const audio = document.getElementById("bgAudio");
 const musicToggle = document.getElementById("musicToggle");
@@ -1163,14 +1185,21 @@ if(!DATA.music.playlist || !DATA.music.playlist.length){
 }
 let currentTrackIndex = 0;
 function getPlaylist(){ if(!DATA.music.playlist || !DATA.music.playlist.length) DATA.music.playlist=[{title:"Nhạc nền",src:DATA.music.src,startTime:0}]; return DATA.music.playlist; }
-function loadTrack(idx, autoplay){
+let activeAudioObjectUrl = null;
+async function loadTrack(idx, autoplay){
   const list = getPlaylist();
   if(idx<0) idx=list.length-1; if(idx>=list.length) idx=0;
   currentTrackIndex = idx;
   const tr = list[idx];
-  audio.src = tr.src;
-  audio.loop = false;
-  audio.currentTime = tr.startTime||0;
+  audio.pause();
+  if(activeAudioObjectUrl){ URL.revokeObjectURL(activeAudioObjectUrl); activeAudioObjectUrl=null; }
+  try{
+    const resolvedSrc=await getAudioObjectUrl(tr.src);
+    if(String(resolvedSrc).startsWith("blob:")) activeAudioObjectUrl=resolvedSrc;
+    audio.src=resolvedSrc||"";
+    audio.loop=false;
+    audio.currentTime=tr.startTime||0;
+  }catch(err){ console.error("Không tải được MP3:",err); showToast("❌ "+(err.message||"Không tải được file MP3")); return; }
   startInput.value = tr.startTime||0;
   document.getElementById("musicTitle").textContent = "🎵 " + (tr.title||("Bài "+(idx+1)));
   document.getElementById("musicStatus").textContent = "Bài "+(idx+1)+"/"+list.length+" • Nhạc chạy xuyên suốt";
@@ -1367,7 +1396,15 @@ const exportModal = document.getElementById("exportModal");
 let currentEntryPageId = DATA.pages.find(p=>p.type==="gallery")?.id || DATA.pages[1]?.id;
 
 let draftSaveTimer=null;
-function persistDraft(){ try{ localStorage.setItem("bio_draft_v2", JSON.stringify(DATA)); }catch(e){ console.warn("Không thể lưu bản nháp",e); } }
+function persistDraft(){
+  const snapshot=JSON.stringify(DATA);
+  try{ localStorage.setItem("bio_draft_v2", snapshot); }catch(e){ console.warn("localStorage không khả dụng; dùng IndexedDB",e); }
+  // Bản sao dự phòng trong IndexedDB giúp lưu được cả khi Safari giới hạn localStorage.
+  if(typeof openAudioDB==="function") openAudioDB().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction("tracks","readwrite"); tx.objectStore("tracks").put(snapshot,"__bio_draft__");
+    tx.oncomplete=()=>{db.close();resolve();}; tx.onerror=()=>{db.close();reject(tx.error);};
+  })).catch(err=>console.warn("Không lưu được bản nháp IndexedDB",err));
+}
 function syncEditorDraft(includeMedia=true){
   const get=id=>document.getElementById(id);
   if(!get("editModal") || !get("editModal").classList.contains("open")) return;
@@ -1433,13 +1470,6 @@ function openEdit(){
   renderEntryPageSelect();
   renderEntriesEditor();
   bindProfileUploads();
-  // Gắn lại nút thêm link mỗi lần mở modal (tránh mất handler trên iOS)
-  try{
-    var b1 = document.getElementById("addLinkBtn");
-    var b2 = document.getElementById("addLinkFallback");
-    if(b1){ b1.onclick = function(ev){ return window.addNewLink(ev); }; }
-    if(b2){ b2.onclick = function(ev){ window.addNewLink(ev); return false; }; }
-  }catch(e){}
   try{ fxForceClearTransition(); }catch(e){}
   editModal.classList.add("open");
   document.body.style.overflow="hidden";
@@ -1496,9 +1526,6 @@ function bindProfileUploads(){
   autoType("captureBgImageInput", "image", "f_bgImage");
 }
 function renderLinksEditor(){
-  try{
-    if(document.getElementById("editModal") && document.getElementById("editModal").classList.contains("open") && document.querySelector("#linksEditor .link-item")) syncEditorDraft(false);
-  }catch(e){}
   const wrap = document.getElementById("linksEditor");
   if(!wrap) return;
   if(!DATA.profile) DATA.profile = {};
@@ -1566,26 +1593,9 @@ window.addNewLink = function addNewLink(ev){
     return false;
   }
 };
-// Gắn nhiều kiểu để chắc chắn chạy trên iOS / Android
-(function bindAddLinkAll(){
-  function wire(el){
-    if(!el || el.dataset.linkBound) return;
-    el.dataset.linkBound = "1";
-    el.onclick = function(ev){ return window.addNewLink(ev); };
-    el.addEventListener("click", function(ev){ window.addNewLink(ev); }, false);
-    el.addEventListener("touchend", function(ev){ window.addNewLink(ev); }, {passive:false});
-  }
-  wire(document.getElementById("addLinkBtn"));
-  wire(document.getElementById("addLinkFallback"));
-  // Event delegation: bấm bất kỳ chỗ nào có data-action=add-link
-  document.addEventListener("click", function(ev){
-    var t = ev.target;
-    if(!t) return;
-    if(t.id === "addLinkBtn" || t.id === "addLinkFallback" || (t.closest && t.closest("#addLinkBtn, #addLinkFallback, [data-action='add-link']"))){
-      window.addNewLink(ev);
-    }
-  }, true);
-})();
+// Một listener duy nhất cho mỗi nút; không gắn touchend + click cùng lúc.
+document.getElementById("addLinkBtn")?.addEventListener("click", window.addNewLink);
+document.getElementById("addLinkFallback")?.addEventListener("click", window.addNewLink);
 
 function renderEntryPageSelect(){
   const sel = document.getElementById("entryPageSelect");
@@ -1647,7 +1657,7 @@ function renderMusicPlaylistEditor(){
     <div class="track-item" data-track-idx="${i}">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">🎵 Bài #${i+1}</b><button class="mini-btn danger" type="button" onclick="removeMusicTrack(${i})">🗑 Xóa</button></div>
       <div class="field"><label>Tên bài</label><input data-m="title" value="${esc(tr.title||"")}"></div>
-      <div class="field"><label>Link nhạc (.mp3 / .m4a / link Drive...)</label><input data-m="src" value="${esc(tr.src||"")}" placeholder="https://.../nhac.mp3"></div>
+      <div class="field"><label>Link MP3 trực tiếp (hoặc chọn file MP3 từ máy ở phía trên)</label><input data-m="src" value="${esc(tr.src||"")}" placeholder="https://.../nhac.mp3"></div>
       <div class="field"><label>Bắt đầu từ (giây)</label><input type="number" data-m="startTime" value="${tr.startTime||0}" min="0"></div>
     </div>`).join("");
 }
@@ -1670,17 +1680,17 @@ document.addEventListener("click", (e)=>{
     showToast("Đã thêm 1 bài mới — dán link nhạc rồi bấm Lưu");
   }
 });
-document.addEventListener("change", (e)=>{
+document.addEventListener("change", async (e)=>{
   if(e.target && e.target.id==="uploadMusicInput"){
     const file=e.target.files && e.target.files[0]; if(!file) return;
-    const reader=new FileReader();
-    reader.onload=()=>{
+    if(!/\.mp3$/i.test(file.name) && file.type!=="audio/mpeg") { showToast("Vui lòng chọn file MP3."); e.target.value=""; return; }
+    try{
+      const src=await saveAudioFile(file);
       if(!DATA.music.playlist) DATA.music.playlist=[];
-      DATA.music.playlist.push({title: file.name.replace(/\.[^.]+$/,""), src: reader.result, startTime:0});
-      renderMusicPlaylistEditor();
-      showToast("Đã thêm nhạc từ máy: " + file.name + " — bấm Lưu để nghe");
-    };
-    reader.readAsDataURL(file);
+      DATA.music.playlist.push({title:file.name.replace(/\.[^.]+$/, ""),src,startTime:0});
+      renderMusicPlaylistEditor(); persistDraft();
+      showToast("✅ Đã lưu MP3: "+file.name+" — bấm Lưu thay đổi");
+    }catch(err){ console.error(err); showToast("❌ Không lưu được MP3: "+(err.message||"lỗi bộ nhớ")); }
     e.target.value="";
   }
 });
@@ -1707,7 +1717,7 @@ function saveEdit(){
     // Links
     try{
       const newLinks = collectLinksFromForm();
-      if(newLinks && newLinks.length) DATA.profile.links = newLinks;
+      DATA.profile.links = newLinks;
     }catch(e){ console.warn("links", e); }
     // Entries
     try{
@@ -1725,7 +1735,8 @@ function saveEdit(){
         DATA.music.startTime = newPlaylist[0].startTime||0;
       }
       DATA.music.title = (get("f_musicTitle")?.value || "").trim() || DATA.music.title;
-      DATA.music.src = (get("f_musicSrc")?.value || "").trim() || DATA.music.src;
+      const legacyMusicSrc=(get("f_musicSrc")?.value || "").trim();
+      if(legacyMusicSrc && !legacyMusicSrc.startsWith("idb-audio:")) DATA.music.src=legacyMusicSrc;
       DATA.music.startTime = parseFloat(get("f_musicStart")?.value || 0);
       DATA.music.volume = Math.min(100, Math.max(0, parseFloat(get("f_musicVol")?.value || 55)))/100;
       DATA.music.loop = !!get("f_musicLoop")?.checked;
@@ -1739,6 +1750,11 @@ function saveEdit(){
     if(DATA.background.image && !DATA.background.video && DATA.background.type === "video"){
       DATA.background.type = "image";
       if(get("f_bgType")) get("f_bgType").value = "image";
+    }
+    if(DATA.music.playlist && DATA.music.playlist.length){
+      DATA.music.title=DATA.music.playlist[0].title||DATA.music.title;
+      DATA.music.src=DATA.music.playlist[0].src||DATA.music.src;
+      DATA.music.startTime=DATA.music.playlist[0].startTime||0;
     }
     persistDraft();
     try{
@@ -1820,8 +1836,19 @@ try{
 }catch(e){}
 
 
-buildPages();
-observePages();
+// Khôi phục bản nháp từ IndexedDB nếu localStorage không có (thường gặp khi mở file trên iOS).
+(async()=>{
+  try{
+    const viewModeNow=new URLSearchParams(location.search).get("view")==="1" || location.hash.includes("view=1") || location.hash.includes("data=");
+    let localDraft=null; try{ localDraft=localStorage.getItem("bio_draft_v2"); }catch(e){}
+    if(!viewModeNow && !localDraft){
+      const db=await openAudioDB();
+      const saved=await new Promise((resolve,reject)=>{const req=db.transaction("tracks","readonly").objectStore("tracks").get("__bio_draft__");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+      db.close(); if(saved){const d=JSON.parse(saved);if(d&&d.profile)Object.assign(DATA,d);}
+    }
+  }catch(err){console.warn("Không khôi phục được bản nháp IndexedDB",err);}
+  buildPages(); observePages();
+})();
 </script>
 </body>
 </html>
